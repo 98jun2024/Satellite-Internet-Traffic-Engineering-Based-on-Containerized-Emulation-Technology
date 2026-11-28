@@ -1,0 +1,48 @@
+{
+  "schema": "satav-run/1",
+  "runId": "20261123-223113-f349",
+  "sourceType": "fixed-file",
+  "scenario": "E3",
+  "encPolicy": null,
+  "startedAt": "2026-11-23T14:31:13.667Z",
+  "endedAt": "2026-11-23T14:31:13.874Z",
+  "status": "completed",
+  "linkBackend": "netns",
+  "config": {
+    "command": "run",
+    "out": "runs/v4_20261123_222859_1171076_switch_recovery",
+    "source": null,
+    "duration": 120,
+    "scenario": "E3",
+    "strategy": "D",
+    "rate": 700000,
+    "prefix": "s6media",
+    "no_background": false,
+    "quality": false,
+    "fail_install": true,
+    "prediction_error": 0,
+    "probe_timeout_once": false,
+    "protocol": "seq",
+    "reorder_ms": 60,
+    "max_reorder_buffer": 1024,
+    "smoke": false
+  },
+  "topology": null,
+  "pathEvidence": null,
+  "faults": [],
+  "configFinal": null,
+  "env": null,
+  "recordings": {
+    "refFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_222859_1171076_switch_recovery/ref.ts",
+    "recFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_222859_1171076_switch_recovery/rec.ts",
+    "rawTsFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_222859_1171076_switch_recovery/media_raw.ts"
+  },
+  "qualityFile": "/home/bupt/srv6_linux_v4/satav/server/data/20261123-223113-f349/quality.json",
+  "reportFile": "/home/bupt/srv6_linux_v4/satav/server/reports/20261123-223113-f349.md",
+  "summary": {
+    "metricsSamples": 120,
+    "events": 3121
+  },
+  "notes": "SRv6 v4 integration. Core evidence and authoritative acceptance are in the external run directory: /home/bupt/srv6_linux_v4/runs/v4_20261123_222859_1171076_switch_recovery",
+  "updatedAt": "2026-11-23T14:31:13.875Z"
+}

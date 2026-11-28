@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/p5_20261125.fkCxeu/C40/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/p5_20261125.fkCxeu/C40/rec.ts",
+  "refPackets": 2548,
+  "recPackets": 2548,
+  "recDecodedFrames": 2548,
+  "refFrames": 2548,
+  "recFrames": 2548,
+  "lostPackets": 0,
+  "discardRate": 0,
+  "remainingRate": 1,
+  "auLossRate": null,
+  "lossRate": 0,
+  "lostDecodedFrames": 0,
+  "decodedLossRate": 0,
+  "consecutive": {
+    "totalLost": 2,
+    "runs": 2,
+    "maxRun": 1
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}

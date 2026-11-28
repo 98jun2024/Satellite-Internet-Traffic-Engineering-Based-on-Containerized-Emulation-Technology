@@ -1,0 +1,48 @@
+{
+  "schema": "satav-run/1",
+  "runId": "20261123-221808-532b",
+  "sourceType": "fixed-file",
+  "scenario": "E1",
+  "encPolicy": null,
+  "startedAt": "2026-11-23T14:18:08.582Z",
+  "endedAt": "2026-11-23T14:18:08.706Z",
+  "status": "completed",
+  "linkBackend": "netns",
+  "config": {
+    "command": "run",
+    "out": "runs/v4_20261123_221729_1142640_stable",
+    "source": null,
+    "duration": 30,
+    "scenario": "E1",
+    "strategy": "D",
+    "rate": 700000,
+    "prefix": "s6media",
+    "no_background": true,
+    "quality": false,
+    "fail_install": false,
+    "prediction_error": 0,
+    "probe_timeout_once": false,
+    "protocol": "seq",
+    "reorder_ms": 20,
+    "max_reorder_buffer": 1024,
+    "smoke": false
+  },
+  "topology": null,
+  "pathEvidence": null,
+  "faults": [],
+  "configFinal": null,
+  "env": null,
+  "recordings": {
+    "refFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_221729_1142640_stable/ref.ts",
+    "recFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_221729_1142640_stable/rec.ts",
+    "rawTsFile": "/home/bupt/srv6_linux_v4/runs/v4_20261123_221729_1142640_stable/media_raw.ts"
+  },
+  "qualityFile": "/home/bupt/srv6_linux_v4/satav/server/data/20261123-221808-532b/quality.json",
+  "reportFile": "/home/bupt/srv6_linux_v4/satav/server/reports/20261123-221808-532b.md",
+  "summary": {
+    "metricsSamples": 30,
+    "events": 794
+  },
+  "notes": "SRv6 v4 integration. Core evidence and authoritative acceptance are in the external run directory: /home/bupt/srv6_linux_v4/runs/v4_20261123_221729_1142640_stable",
+  "updatedAt": "2026-11-23T14:18:08.708Z"
+}

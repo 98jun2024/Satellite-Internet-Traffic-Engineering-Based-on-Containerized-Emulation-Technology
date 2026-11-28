@@ -1,0 +1,14 @@
+
+/.runtime/
+/runs/
+/audits/
+/backups/
+__pycache__/
+node_modules/
+*.pcap
+*.pcapng
+.env
+.env.*
+!.env.example
+
+/satav/server/reports/

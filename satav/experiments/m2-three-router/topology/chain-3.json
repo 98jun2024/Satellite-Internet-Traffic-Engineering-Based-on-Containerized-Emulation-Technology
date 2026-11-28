@@ -1,0 +1,208 @@
+{
+  "schema": "satav-topology/1",
+  "id": "chain-3",
+  "description": "M2 三路由器拓扑：sender -- link-a -- r1 -- link-b -- r2 -- link-c -- r3 -- link-d -- receiver",
+  "udp_port": 5000,
+  "networks": {
+    "link-a": {
+      "subnet": "10.10.1.0/24",
+      "gateway": "10.10.1.254",
+      "purpose": "sender <-> r1"
+    },
+    "link-b": {
+      "subnet": "10.10.2.0/24",
+      "gateway": "10.10.2.254",
+      "purpose": "r1 <-> r2"
+    },
+    "link-c": {
+      "subnet": "10.10.3.0/24",
+      "gateway": "10.10.3.254",
+      "purpose": "r2 <-> r3"
+    },
+    "link-d": {
+      "subnet": "10.10.4.0/24",
+      "gateway": "10.10.4.254",
+      "purpose": "r3 <-> receiver"
+    }
+  },
+  "nodes": {
+    "sender": {
+      "container": "m2-satav-sender",
+      "role": "endpoint",
+      "interfaces": {
+        "link-a": { "address": "10.10.1.10" }
+      }
+    },
+    "r1": {
+      "container": "m2-r1",
+      "role": "router",
+      "interfaces": {
+        "link-a": { "address": "10.10.1.2" },
+        "link-b": { "address": "10.10.2.2" }
+      }
+    },
+    "r2": {
+      "container": "m2-r2",
+      "role": "router",
+      "interfaces": {
+        "link-b": { "address": "10.10.2.3" },
+        "link-c": { "address": "10.10.3.2" }
+      }
+    },
+    "r3": {
+      "container": "m2-r3",
+      "role": "router",
+      "interfaces": {
+        "link-c": { "address": "10.10.3.3" },
+        "link-d": { "address": "10.10.4.2" }
+      }
+    },
+    "receiver": {
+      "container": "m2-satav-receiver",
+      "role": "endpoint",
+      "interfaces": {
+        "link-d": { "address": "10.10.4.10" }
+      }
+    }
+  },
+  "paths": {
+    "a_to_b": {
+      "description": "sender -> receiver",
+      "from": "sender",
+      "to": "receiver",
+      "hops": [
+        { "node": "r1", "ingress_link": "link-a", "egress_link": "link-b" },
+        { "node": "r2", "ingress_link": "link-b", "egress_link": "link-c" },
+        { "node": "r3", "ingress_link": "link-c", "egress_link": "link-d" }
+      ]
+    },
+    "b_to_a": {
+      "description": "receiver -> sender",
+      "from": "receiver",
+      "to": "sender",
+      "hops": [
+        { "node": "r3", "ingress_link": "link-d", "egress_link": "link-c" },
+        { "node": "r2", "ingress_link": "link-c", "egress_link": "link-b" },
+        { "node": "r1", "ingress_link": "link-b", "egress_link": "link-a" }
+      ]
+    }
+  },
+  "impairment": {
+    "a_to_b": { "node": "r2", "link": "link-c", "note": "r2 朝 r3/receiver 的出口" },
+    "b_to_a": { "node": "r2", "link": "link-b", "note": "r2 朝 r1/sender 的出口" }
+  },
+  "captures": {
+    "e2e": {
+      "node": "receiver",
+      "link": "link-d",
+      "role": "end-to-end",
+      "feeds_metrics": true,
+      "direction": "a_to_b",
+      "order": 5,
+      "segment": "r3/link-d"
+    },
+    "sender_out": {
+      "node": "sender",
+      "link": "link-a",
+      "role": "hop-evidence",
+      "direction": "a_to_b",
+      "order": 0,
+      "segment": "link-a"
+    },
+    "r1_in": {
+      "node": "r1",
+      "link": "link-a",
+      "role": "hop-evidence",
+      "direction": "a_to_b",
+      "order": 1,
+      "segment": "link-a"
+    },
+    "r2_in": {
+      "node": "r2",
+      "link": "link-b",
+      "role": "hop-evidence",
+      "direction": "a_to_b",
+      "order": 2,
+      "segment": "r1/link-b"
+    },
+    "r2_out": {
+      "node": "r2",
+      "link": "link-c",
+      "role": "hop-evidence",
+      "direction": "a_to_b",
+      "order": 3,
+      "segment": "r2/link-c",
+      "injection": true
+    },
+    "r3_in": {
+      "node": "r3",
+      "link": "link-c",
+      "role": "hop-evidence",
+      "direction": "a_to_b",
+      "order": 4,
+      "segment": "r2/link-c"
+    }
+  },
+  "captureChains": {
+    "a_to_b": ["sender_out", "r1_in", "r2_in", "r2_out", "r3_in", "e2e"]
+  },
+  "hopSegments": {
+    "a_to_b": [
+      {
+        "index": 1,
+        "name": "link-a",
+        "upstream": "sender_out",
+        "downstream": "r1_in",
+        "node": "r1",
+        "link": "link-a",
+        "injection": false
+      },
+      {
+        "index": 2,
+        "name": "r1/link-b",
+        "upstream": "r1_in",
+        "downstream": "r2_in",
+        "node": "r1",
+        "link": "link-b",
+        "injection": false
+      },
+      {
+        "index": 3,
+        "name": "r2/link-c",
+        "upstream": "r2_in",
+        "downstream": "r3_in",
+        "node": "r2",
+        "link": "link-c",
+        "injection": true,
+        "post_qdisc": "r2_out"
+      },
+      {
+        "index": 4,
+        "name": "r3/link-d",
+        "upstream": "r3_in",
+        "downstream": "e2e",
+        "node": "r3",
+        "link": "link-d",
+        "injection": false
+      }
+    ]
+  },
+  "routes": [
+    { "node": "sender", "destination": "10.10.2.0/24", "via": "10.10.1.2", "link": "link-a" },
+    { "node": "sender", "destination": "10.10.3.0/24", "via": "10.10.1.2", "link": "link-a" },
+    { "node": "sender", "destination": "10.10.4.0/24", "via": "10.10.1.2", "link": "link-a" },
+
+    { "node": "r1", "destination": "10.10.3.0/24", "via": "10.10.2.3", "link": "link-b" },
+    { "node": "r1", "destination": "10.10.4.0/24", "via": "10.10.2.3", "link": "link-b" },
+
+    { "node": "r2", "destination": "10.10.1.0/24", "via": "10.10.2.2", "link": "link-b" },
+    { "node": "r2", "destination": "10.10.4.0/24", "via": "10.10.3.3", "link": "link-c" },
+
+    { "node": "r3", "destination": "10.10.1.0/24", "via": "10.10.3.2", "link": "link-c" },
+    { "node": "r3", "destination": "10.10.2.0/24", "via": "10.10.3.2", "link": "link-c" },
+
+    { "node": "receiver", "destination": "10.10.1.0/24", "via": "10.10.4.2", "link": "link-d" },
+    { "node": "receiver", "destination": "10.10.2.0/24", "via": "10.10.4.2", "link": "link-d" },
+    { "node": "receiver", "destination": "10.10.3.0/24", "via": "10.10.4.2", "link": "link-d" }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "generatedAt": "2026-11-03T14:02:28.441Z",
+  "results": [
+    {
+      "name": "OSPF/主路径就绪",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "fault 类型为 blackhole",
+      "ok": true,
+      "detail": "blackhole"
+    },
+    {
+      "name": "基线 r1 指向主路径",
+      "ok": true,
+      "detail": "10.10.7.3"
+    },
+    {
+      "name": "黑洞下发",
+      "ok": true,
+      "detail": "m4-r2/eth2, m4-r5/eth0"
+    },
+    {
+      "name": "status 检测 blackhole",
+      "ok": true,
+      "detail": "memory"
+    },
+    {
+      "name": "status 跨进程可检测 blackhole",
+      "ok": true,
+      "detail": "  \"type\": \"blackhole\" }"
+    },
+    {
+      "name": "OSPF 通过 dead timer 切到备路径",
+      "ok": true,
+      "detail": "414ms"
+    },
+    {
+      "name": "黑洞后业务恢复",
+      "ok": true,
+      "detail": "152ms"
+    },
+    {
+      "name": "黑洞后 traceroute 走备路径",
+      "ok": true,
+      "detail": "r1 -> r3 -> r5"
+    },
+    {
+      "name": "黑洞清理",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "清理后 status.down=false",
+      "ok": true,
+      "detail": "qdisc"
+    },
+    {
+      "name": "清理后路由回主路径",
+      "ok": true,
+      "detail": "157ms"
+    }
+  ],
+  "evidence": {
+    "fault": {
+      "id": "primary-down",
+      "type": "blackhole",
+      "node": "r2",
+      "link": "link-25",
+      "description": "主路径 r2->r5 链路中断，期望切到备路径 r1->r3->r5"
+    },
+    "down": {
+      "ok": true,
+      "fault": {
+        "id": "primary-down",
+        "type": "blackhole",
+        "node": "r2",
+        "container": "m4-r2",
+        "link": "link-25",
+        "address": "10.10.8.2",
+        "iface": "eth2",
+        "otherEnds": [
+          {
+            "node": "r5",
+            "container": "m4-r5",
+            "address": "10.10.8.3"
+          }
+        ]
+      },
+      "since": "2026-11-03T14:02:26.361Z",
+      "applied": [
+        {
+          "container": "m4-r2",
+          "address": "10.10.8.2",
+          "iface": "eth2"
+        },
+        {
+          "container": "m4-r5",
+          "address": "10.10.8.3",
+          "iface": "eth0"
+        }
+      ]
+    },
+    "statusDown": {
+      "ok": true,
+      "fault": {
+        "id": "primary-down",
+        "type": "blackhole",
+        "node": "r2",
+        "container": "m4-r2",
+        "link": "link-25",
+        "address": "10.10.8.2",
+        "iface": "eth2",
+        "otherEnds": [
+          {
+            "node": "r5",
+            "container": "m4-r5",
+            "address": "10.10.8.3"
+          }
+        ]
+      },
+      "down": true,
+      "detected": "memory",
+      "since": "2026-11-03T14:02:26.361Z",
+      "type": "blackhole"
+    },
+    "routeWaitMs": 414,
+    "pingWaitMs": 152,
+    "routeViaR1": "10.10.9.3",
+    "traceroute": {
+      "ok": true,
+      "direction": "a_to_b",
+      "from": "m4-satav-sender",
+      "to": "10.10.6.10",
+      "output": "traceroute to 10.10.6.10 (10.10.6.10), 5 hops max, 60 byte packets\n 1  10.10.5.2  0.116 ms\n 2  10.10.9.3  0.065 ms\n 3  10.10.10.3  0.113 ms\n 4  10.10.6.10  0.071 ms",
+      "expected": [
+        {
+          "node": "r1",
+          "address": "10.10.5.2"
+        },
+        {
+          "node": "r3",
+          "address": "10.10.9.3"
+        },
+        {
+          "node": "r5",
+          "address": "10.10.10.3"
+        }
+      ],
+      "missing": [],
+      "reached_destination": true,
+      "error": null
+    },
+    "restoreMs": 157,
+    "statusUp": {
+      "ok": true,
+      "fault": {
+        "id": "primary-down",
+        "type": "blackhole",
+        "node": "r2",
+        "container": "m4-r2",
+        "link": "link-25",
+        "address": "10.10.8.2",
+        "iface": "eth2",
+        "otherEnds": [
+          {
+            "node": "r5",
+            "container": "m4-r5",
+            "address": "10.10.8.3"
+          }
+        ]
+      },
+      "down": false,
+      "detected": "qdisc",
+      "since": null,
+      "type": "blackhole"
+    }
+  }
+}

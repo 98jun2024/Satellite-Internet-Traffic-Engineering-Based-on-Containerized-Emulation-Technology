@@ -1,0 +1,82 @@
+{
+  "schema": "satav-topology/1",
+  "id": "chain-1",
+  "description": "M1 单路由器拓扑：sender -- link-a -- r1 -- link-b -- receiver",
+  "udp_port": 5000,
+  "networks": {
+    "link-a": {
+      "subnet": "10.10.1.0/24",
+      "gateway": "10.10.1.254",
+      "purpose": "sender <-> r1"
+    },
+    "link-b": {
+      "subnet": "10.10.2.0/24",
+      "gateway": "10.10.2.254",
+      "purpose": "r1 <-> receiver"
+    }
+  },
+  "nodes": {
+    "sender": {
+      "container": "satav-sender",
+      "role": "endpoint",
+      "interfaces": {
+        "link-a": { "address": "10.10.1.10" }
+      }
+    },
+    "r1": {
+      "container": "r1",
+      "role": "router",
+      "interfaces": {
+        "link-a": { "address": "10.10.1.2" },
+        "link-b": { "address": "10.10.2.2" }
+      }
+    },
+    "receiver": {
+      "container": "satav-receiver",
+      "role": "endpoint",
+      "interfaces": {
+        "link-b": { "address": "10.10.2.10" }
+      }
+    }
+  },
+  "paths": {
+    "a_to_b": {
+      "description": "sender -> receiver",
+      "from": "sender",
+      "to": "receiver",
+      "hops": [
+        { "node": "r1", "ingress_link": "link-a", "egress_link": "link-b" }
+      ]
+    },
+    "b_to_a": {
+      "description": "receiver -> sender",
+      "from": "receiver",
+      "to": "sender",
+      "hops": [
+        { "node": "r1", "ingress_link": "link-b", "egress_link": "link-a" }
+      ]
+    }
+  },
+  "impairment": {
+    "a_to_b": { "node": "r1", "link": "link-b", "note": "r1 朝 receiver 的出口" },
+    "b_to_a": { "node": "r1", "link": "link-a", "note": "r1 朝 sender 的出口" }
+  },
+  "captures": {
+    "e2e": {
+      "node": "receiver",
+      "link": "link-b",
+      "role": "end-to-end",
+      "feeds_metrics": true
+    },
+    "hop_r1_to_receiver": {
+      "node": "r1",
+      "link": "link-b",
+      "role": "hop-evidence",
+      "note": "A→B 注入点的逐跳证据抓包，不并入 metrics v2"
+    }
+  },
+  "routes": [
+    { "node": "sender", "destination": "10.10.2.0/24", "via": "10.10.1.2", "link": "link-a" },
+    { "node": "receiver", "destination": "10.10.1.0/24", "via": "10.10.2.2", "link": "link-b" }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "satav-run/1",
+  "runId": "20261124-110756-26a5",
+  "sourceType": "fixed-file",
+  "scenario": "E1",
+  "encPolicy": null,
+  "startedAt": "2026-11-24T03:07:56.865Z",
+  "endedAt": "2026-11-24T03:07:56.997Z",
+  "status": "completed",
+  "linkBackend": "netns",
+  "config": {
+    "command": "run",
+    "out": "runs/p1repair_G2ogOH/p2_smoke",
+    "source": null,
+    "duration": 10,
+    "scenario": "E1",
+    "strategy": "D",
+    "rate": 700000,
+    "prefix": "s6p2test",
+    "no_background": true,
+    "quality": false,
+    "fail_install": false,
+    "prediction_error": 0,
+    "probe_timeout_once": false,
+    "protocol": "seq",
+    "reorder_ms": 60,
+    "max_reorder_buffer": 1024,
+    "smoke": true
+  },
+  "topology": null,
+  "pathEvidence": null,
+  "faults": [],
+  "configFinal": null,
+  "env": null,
+  "recordings": {
+    "refFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke/ref.ts",
+    "recFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke/rec.ts",
+    "rawTsFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke/media_raw.ts"
+  },
+  "qualityFile": "/home/bupt/srv6_linux_v4/satav/server/data/20261124-110756-26a5/quality.json",
+  "reportFile": "/home/bupt/srv6_linux_v4/satav/server/reports/20261124-110756-26a5.md",
+  "summary": {
+    "metricsSamples": 10,
+    "events": 278
+  },
+  "notes": "SRv6 v4 integration. Core evidence and authoritative acceptance are in the external run directory: /home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke",
+  "updatedAt": "2026-11-24T03:07:56.999Z"
+}

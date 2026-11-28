@@ -1,0 +1,933 @@
+{
+  "generatedAt": "2026-11-03T13:53:17.049Z",
+  "results": [
+    {
+      "name": "topology 加载",
+      "ok": true,
+      "detail": "ospf-mesh"
+    },
+    {
+      "name": "routing=ospf",
+      "ok": true,
+      "detail": "ospf"
+    },
+    {
+      "name": "fault 存在",
+      "ok": true,
+      "detail": "primary-down"
+    },
+    {
+      "name": "topology 就绪（节点/接口/转发/OSPF/路由/连通性）",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "基线 traceroute 经主路径",
+      "ok": true,
+      "detail": "10.10.5.2 -> 10.10.7.3 -> 10.10.8.3"
+    },
+    {
+      "name": "基线 ping 可达",
+      "ok": true,
+      "detail": "0% loss, 0.158 ms"
+    },
+    {
+      "name": "基线 r1 路由指向 r2",
+      "ok": true,
+      "detail": "10.10.7.3（期望 10.10.7.3）"
+    },
+    {
+      "name": "故障目标可解析",
+      "ok": true,
+      "detail": "{\"ok\":true,\"target\":{\"id\":\"primary-down\",\"type\":\"link_down\",\"node\":\"r2\",\"container\":\"m4-r2\",\"link\":\"link-25\",\"address\":\"10.10.8.2\",\"iface\":\"eth2\",\"otherEnds\":[{\"node\":\"r5\",\"container\":\"m4-r5\",\"address\":\"10.10.8.3\"}]}}"
+    },
+    {
+      "name": "备路径存在",
+      "ok": true,
+      "detail": "via-r3"
+    },
+    {
+      "name": "故障下发",
+      "ok": true,
+      "detail": "r2/link-25 "
+    },
+    {
+      "name": "r1 控制面切到备路径",
+      "ok": true,
+      "detail": "156ms"
+    },
+    {
+      "name": "故障后端到端 ping 恢复",
+      "ok": true,
+      "detail": "140ms"
+    },
+    {
+      "name": "故障恢复 ≤5s",
+      "ok": true,
+      "detail": "299ms"
+    },
+    {
+      "name": "故障后 traceroute 走备路径",
+      "ok": true,
+      "detail": "10.10.5.2 -> 10.10.9.3 -> 10.10.10.3"
+    },
+    {
+      "name": "r1 路由指向 r3",
+      "ok": true,
+      "detail": "10.10.9.3（期望 10.10.9.3）"
+    },
+    {
+      "name": "r5 反向路由指向 r3",
+      "ok": true,
+      "detail": "10.10.10.2（期望 10.10.10.2）"
+    },
+    {
+      "name": "链路恢复下发",
+      "ok": true,
+      "detail": "ok"
+    },
+    {
+      "name": "r1 路由回切主路径",
+      "ok": true,
+      "detail": "5569ms"
+    },
+    {
+      "name": "恢复后邻居全部 Full",
+      "ok": true,
+      "detail": "927ms"
+    },
+    {
+      "name": "恢复后 traceroute 回主路径",
+      "ok": true,
+      "detail": "10.10.5.2 -> 10.10.7.3 -> 10.10.8.3"
+    },
+    {
+      "name": "恢复后 ping 可达",
+      "ok": true,
+      "detail": "0% loss, 0.205 ms"
+    }
+  ],
+  "evidence": {
+    "topology": {
+      "id": "ospf-mesh",
+      "file": "/home/master1/satav-sim-main/experiments/m4-ospf-mesh/topology/ospf-mesh.json",
+      "sha256": "1418ef61c1296cd9349e6ffede6e6de87179dd3cc183c8907df9c717edbc80c9"
+    },
+    "fault": {
+      "id": "primary-down",
+      "type": "link_down",
+      "node": "r2",
+      "link": "link-25",
+      "description": "主路径 r2->r5 链路中断，期望切到备路径 r1->r3->r5"
+    },
+    "baseline": {
+      "traceroute": {
+        "ok": true,
+        "direction": "a_to_b",
+        "from": "m4-satav-sender",
+        "to": "10.10.6.10",
+        "output": "traceroute to 10.10.6.10 (10.10.6.10), 5 hops max, 60 byte packets\n 1  10.10.5.2  0.117 ms\n 2  10.10.7.3  0.075 ms\n 3  10.10.8.3  0.097 ms\n 4  10.10.6.10  0.101 ms",
+        "expected": [
+          {
+            "node": "r1",
+            "address": "10.10.5.2"
+          },
+          {
+            "node": "r2",
+            "address": "10.10.7.3"
+          },
+          {
+            "node": "r5",
+            "address": "10.10.8.3"
+          }
+        ],
+        "missing": [],
+        "reached_destination": true,
+        "error": null
+      },
+      "ping": {
+        "ok": true,
+        "direction": "a_to_b",
+        "from": "m4-satav-sender",
+        "to": "10.10.6.10",
+        "output": "PING 10.10.6.10 (10.10.6.10) 56(84) bytes of data.\n64 bytes from 10.10.6.10: icmp_seq=1 ttl=61 time=0.174 ms\n64 bytes from 10.10.6.10: icmp_seq=2 ttl=61 time=0.152 ms\n64 bytes from 10.10.6.10: icmp_seq=3 ttl=61 time=0.148 ms\n\n--- 10.10.6.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 405ms\nrtt min/avg/max/mdev = 0.148/0.158/0.174/0.011 ms",
+        "error": null,
+        "loss_pct": 0,
+        "avg_ms": 0.158,
+        "min_ms": 0.148,
+        "max_ms": 0.174
+      },
+      "routeViaR1": "10.10.7.3",
+      "snapshot": {
+        "routing": "ospf",
+        "ospf": {
+          "area": "0",
+          "maximum_paths": 1,
+          "hello_ms": 250,
+          "dead_ms": 1000,
+          "dead_multiplier": 4
+        },
+        "routers": [
+          {
+            "name": "r1",
+            "container": "m4-r1",
+            "router_id": "10.10.255.1",
+            "neighbors": [
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m56s",
+                "dead": "0.885s",
+                "address": "10.10.7.3",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m55s",
+                "dead": "0.813s",
+                "address": "10.10.9.3",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m54s",
+                "dead": "0.990s",
+                "address": "10.10.11.3",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.2       1 Full/-          24m56s             0.885s 10.10.7.3       eth0:10.10.7.2                       0     0     0\n10.10.255.3       1 Full/-          24m55s             0.813s 10.10.9.3       eth1:10.10.9.2                       0     0     0\n10.10.255.4       1 Full/-          24m54s             0.990s 10.10.11.3      eth2:10.10.11.2                      0     0     0",
+            "routesText": "10.10.5.0/24 dev eth3 proto kernel scope link src 10.10.5.2 \n10.10.6.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.2 \n10.10.8.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.9.0/24 dev eth1 proto kernel scope link src 10.10.9.2 \n10.10.10.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.11.0/24 dev eth2 proto kernel scope link src 10.10.11.2 \n10.10.12.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.14.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.6.0/24          [30] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [20] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.10.0/24         [40] area: 0.0.0.0\n                           via 10.10.7.3, eth0\n                           via 10.10.9.3, eth1\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.12.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.14.0/24         [70] area: 0.0.0.0\n                           via 10.10.7.3, eth0\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.2/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.103s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.2/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.203s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.2/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.058s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.5.2/24, Broadcast 10.10.5.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 491 usecs\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          },
+          {
+            "name": "r2",
+            "container": "m4-r2",
+            "router_id": "10.10.255.2",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m57s",
+                "dead": "0.903s",
+                "address": "10.10.7.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m53s",
+                "dead": "0.847s",
+                "address": "10.10.12.3",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "1m51s",
+                "dead": "0.814s",
+                "address": "10.10.8.3",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          24m57s             0.903s 10.10.7.2       eth0:10.10.7.3                       0     0     0\n10.10.255.4       1 Full/-          24m53s             0.847s 10.10.12.3      eth1:10.10.12.2                      0     0     0\n10.10.255.5       1 Full/-          1m51s              0.814s 10.10.8.3       eth2:10.10.8.2                       0     0     0",
+            "routesText": "10.10.5.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 32 via 10.10.8.3 dev eth2 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.3 \n10.10.8.0/24 dev eth2 proto kernel scope link src 10.10.8.2 \n10.10.9.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 32 via 10.10.8.3 dev eth2 proto ospf metric 20 \n10.10.11.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.2 \n10.10.13.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.14.0/24 nhid 32 via 10.10.8.3 dev eth2 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [20] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.6.0/24          [20] area: 0.0.0.0\n                           via 10.10.8.3, eth2\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [10] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.9.0/24          [30] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.10.0/24         [30] area: 0.0.0.0\n                           via 10.10.8.3, eth2\nN    10.10.11.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [80] area: 0.0.0.0\n                           via 10.10.7.2, eth0\n                           via 10.10.8.3, eth2\nN    10.10.14.0/24         [60] area: 0.0.0.0\n                           via 10.10.8.3, eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.3/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.115s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 4\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.2/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.031s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 5\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.8.2/24, Broadcast 10.10.8.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.209s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1",
+            "error": null
+          },
+          {
+            "name": "r3",
+            "container": "m4-r3",
+            "router_id": "10.10.255.3",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m57s",
+                "dead": "0.801s",
+                "address": "10.10.9.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m49s",
+                "dead": "0.988s",
+                "address": "10.10.10.3",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m54s",
+                "dead": "0.752s",
+                "address": "10.10.13.3",
+                "interface": "eth1",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          24m57s             0.801s 10.10.9.2       eth0:10.10.9.3                       0     0     0\n10.10.255.5       1 Full/-          24m49s             0.988s 10.10.10.3      eth2:10.10.10.2                      0     0     0\n10.10.255.4       1 Full/-          24m54s             0.752s 10.10.13.3      eth1:10.10.13.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.7.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.9.0/24 dev eth0 proto kernel scope link src 10.10.9.3 \n10.10.10.0/24 dev eth2 proto kernel scope link src 10.10.10.2 \n10.10.11.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.13.0/24 dev eth1 proto kernel scope link src 10.10.13.2 \n10.10.14.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.6.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.7.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.8.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.11.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.12.0/24         [80] area: 0.0.0.0\n                           via 10.10.9.2, eth0\n                           via 10.10.10.3, eth2\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.14.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.3, eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.3/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.099s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.2/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.028s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.2/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.187s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 2",
+            "error": null
+          },
+          {
+            "name": "r4",
+            "container": "m4-r4",
+            "router_id": "10.10.255.4",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m56s",
+                "dead": "0.953s",
+                "address": "10.10.11.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m55s",
+                "dead": "0.902s",
+                "address": "10.10.12.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m55s",
+                "dead": "0.844s",
+                "address": "10.10.13.2",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m50s",
+                "dead": "0.900s",
+                "address": "10.10.14.3",
+                "interface": "eth3",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          24m56s             0.953s 10.10.11.2      eth0:10.10.11.3                      0     0     0\n10.10.255.2       1 Full/-          24m55s             0.902s 10.10.12.2      eth1:10.10.12.3                      0     0     0\n10.10.255.3       1 Full/-          24m55s             0.844s 10.10.13.2      eth2:10.10.13.3                      0     0     0\n10.10.255.5       1 Full/-          24m50s             0.900s 10.10.14.3      eth3:10.10.14.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.7.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.9.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.11.0/24 dev eth0 proto kernel scope link src 10.10.11.3 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.3 \n10.10.13.0/24 dev eth2 proto kernel scope link src 10.10.13.3 \n10.10.14.0/24 dev eth3 proto kernel scope link src 10.10.14.2",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\nN    10.10.6.0/24          [60] area: 0.0.0.0\n                           via 10.10.14.3, eth3\nN    10.10.7.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.12.2, eth1\nN    10.10.8.0/24          [60] area: 0.0.0.0\n                           via 10.10.14.3, eth3\n                           via 10.10.12.2, eth1\nN    10.10.9.0/24          [70] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.13.2, eth2\nN    10.10.10.0/24         [70] area: 0.0.0.0\n                           via 10.10.14.3, eth3\n                           via 10.10.13.2, eth2\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth3\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.3/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.065s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.3/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.166s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.3/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.021s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.2/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.121s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3",
+            "error": null
+          },
+          {
+            "name": "r5",
+            "container": "m4-r5",
+            "router_id": "10.10.255.5",
+            "neighbors": [
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "1m53s",
+                "dead": "0.866s",
+                "address": "10.10.8.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m51s",
+                "dead": "0.790s",
+                "address": "10.10.10.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m51s",
+                "dead": "0.935s",
+                "address": "10.10.14.2",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.2       1 Full/-          1m53s              0.866s 10.10.8.2       eth0:10.10.8.3                       0     0     0\n10.10.255.3       1 Full/-          24m51s             0.790s 10.10.10.2      eth1:10.10.10.3                      0     0     0\n10.10.255.4       1 Full/-          24m51s             0.935s 10.10.14.2      eth2:10.10.14.3                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 dev eth3 proto kernel scope link src 10.10.6.2 \n10.10.7.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 dev eth0 proto kernel scope link src 10.10.8.3 \n10.10.9.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 dev eth1 proto kernel scope link src 10.10.10.3 \n10.10.11.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.14.0/24 dev eth2 proto kernel scope link src 10.10.14.3",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [30] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.6.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.7.0/24          [20] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.8.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.9.0/24          [40] area: 0.0.0.0\n                           via 10.10.8.2, eth0\n                           via 10.10.10.2, eth1\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.11.0/24         [70] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.12.0/24         [60] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.8.3/24, Broadcast 10.10.8.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.136s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.3/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.012s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.3/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.127s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.6.2/24, Broadcast 10.10.6.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.222s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          }
+        ]
+      }
+    },
+    "afterFault": {
+      "fault": {
+        "ok": true,
+        "fault": {
+          "id": "primary-down",
+          "type": "link_down",
+          "node": "r2",
+          "container": "m4-r2",
+          "link": "link-25",
+          "address": "10.10.8.2",
+          "iface": "eth2",
+          "otherEnds": [
+            {
+              "node": "r5",
+              "container": "m4-r5",
+              "address": "10.10.8.3"
+            }
+          ]
+        },
+        "down": true,
+        "detected": "memory",
+        "since": "2026-11-03T13:53:01.552Z",
+        "type": "link_down"
+      },
+      "routeWaitMs": 156,
+      "pingWaitMs": 140,
+      "totalRecoveryMs": 299,
+      "traceroute": {
+        "ok": true,
+        "direction": "a_to_b",
+        "from": "m4-satav-sender",
+        "to": "10.10.6.10",
+        "output": "traceroute to 10.10.6.10 (10.10.6.10), 5 hops max, 60 byte packets\n 1  10.10.5.2  0.169 ms\n 2  10.10.9.3  0.096 ms\n 3  10.10.10.3  0.100 ms\n 4  10.10.6.10  0.107 ms",
+        "expected": [
+          {
+            "node": "r1",
+            "address": "10.10.5.2"
+          },
+          {
+            "node": "r3",
+            "address": "10.10.9.3"
+          },
+          {
+            "node": "r5",
+            "address": "10.10.10.3"
+          }
+        ],
+        "missing": [],
+        "reached_destination": true,
+        "error": null
+      },
+      "routeViaR1": "10.10.9.3",
+      "routeViaR5": "10.10.10.2",
+      "snapshot": {
+        "routing": "ospf",
+        "ospf": {
+          "area": "0",
+          "maximum_paths": 1,
+          "hello_ms": 250,
+          "dead_ms": 1000,
+          "dead_multiplier": 4
+        },
+        "routers": [
+          {
+            "name": "r1",
+            "container": "m4-r1",
+            "router_id": "10.10.255.1",
+            "neighbors": [
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m01s",
+                "dead": "0.828s",
+                "address": "10.10.7.3",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m00s",
+                "dead": "0.757s",
+                "address": "10.10.9.3",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m59s",
+                "dead": "0.934s",
+                "address": "10.10.11.3",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.2       1 Full/-          25m01s             0.828s 10.10.7.3       eth0:10.10.7.2                       0     0     0\n10.10.255.3       1 Full/-          25m00s             0.757s 10.10.9.3       eth1:10.10.9.2                       0     0     0\n10.10.255.4       1 Full/-          24m59s             0.934s 10.10.11.3      eth2:10.10.11.2                      0     0     0",
+            "routesText": "10.10.5.0/24 dev eth3 proto kernel scope link src 10.10.5.2 \n10.10.6.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.2 \n10.10.8.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.9.0/24 dev eth1 proto kernel scope link src 10.10.9.2 \n10.10.10.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.11.0/24 dev eth2 proto kernel scope link src 10.10.11.2 \n10.10.12.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.14.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.6.0/24          [50] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [50] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.10.0/24         [40] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.12.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.14.0/24         [90] area: 0.0.0.0\n                           via 10.10.9.3, eth1\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.2/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.068s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.2/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.166s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.2/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.021s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.5.2/24, Broadcast 10.10.5.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.213s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          },
+          {
+            "name": "r2",
+            "container": "m4-r2",
+            "router_id": "10.10.255.2",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m02s",
+                "dead": "0.877s",
+                "address": "10.10.7.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m58s",
+                "dead": "0.821s",
+                "address": "10.10.12.3",
+                "interface": "eth1",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m02s             0.877s 10.10.7.2       eth0:10.10.7.3                       1     0     0\n10.10.255.4       1 Full/-          24m58s             0.821s 10.10.12.3      eth1:10.10.12.2                      1     0     0",
+            "routesText": "10.10.5.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.3 \n10.10.8.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.9.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.11.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.2 \n10.10.13.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.14.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [20] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.6.0/24          [60] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [60] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.9.0/24          [30] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.10.0/24         [50] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.11.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [80] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.14.0/24         [100] area: 0.0.0.0\n                           via 10.10.7.2, eth0\n                           via 10.10.12.3, eth1\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.3/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.094s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 4\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.2/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.010s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 5",
+            "error": null
+          },
+          {
+            "name": "r3",
+            "container": "m4-r3",
+            "router_id": "10.10.255.3",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m01s",
+                "dead": "0.764s",
+                "address": "10.10.9.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m54s",
+                "dead": "0.951s",
+                "address": "10.10.10.3",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m59s",
+                "dead": "0.965s",
+                "address": "10.10.13.3",
+                "interface": "eth1",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m01s             0.764s 10.10.9.2       eth0:10.10.9.3                       0     0     0\n10.10.255.5       1 Full/-          24m54s             0.951s 10.10.10.3      eth2:10.10.10.2                      0     0     0\n10.10.255.4       1 Full/-          24m59s             0.965s 10.10.13.3      eth1:10.10.13.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.7.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.9.0/24 dev eth0 proto kernel scope link src 10.10.9.3 \n10.10.10.0/24 dev eth2 proto kernel scope link src 10.10.10.2 \n10.10.11.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.13.0/24 dev eth1 proto kernel scope link src 10.10.13.2 \n10.10.14.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.6.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.7.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.8.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.11.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.12.0/24         [80] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.14.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.3, eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.3/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.068s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.2/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.247s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.2/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.155s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 2",
+            "error": null
+          },
+          {
+            "name": "r4",
+            "container": "m4-r4",
+            "router_id": "10.10.255.4",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m01s",
+                "dead": "0.919s",
+                "address": "10.10.11.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m59s",
+                "dead": "0.868s",
+                "address": "10.10.12.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m59s",
+                "dead": "0.810s",
+                "address": "10.10.13.2",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m54s",
+                "dead": "0.866s",
+                "address": "10.10.14.3",
+                "interface": "eth3",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m01s             0.919s 10.10.11.2      eth0:10.10.11.3                      0     0     0\n10.10.255.2       1 Full/-          24m59s             0.868s 10.10.12.2      eth1:10.10.12.3                      0     0     0\n10.10.255.3       1 Full/-          24m59s             0.810s 10.10.13.2      eth2:10.10.13.3                      0     0     0\n10.10.255.5       1 Full/-          24m54s             0.866s 10.10.14.3      eth3:10.10.14.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.7.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.9.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 22 via 10.10.13.2 dev eth2 proto ospf metric 20 \n10.10.11.0/24 dev eth0 proto kernel scope link src 10.10.11.3 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.3 \n10.10.13.0/24 dev eth2 proto kernel scope link src 10.10.13.3 \n10.10.14.0/24 dev eth3 proto kernel scope link src 10.10.14.2",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\nN    10.10.6.0/24          [60] area: 0.0.0.0\n                           via 10.10.14.3, eth3\nN    10.10.7.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.12.2, eth1\nN    10.10.8.0/24          [60] area: 0.0.0.0\n                           via 10.10.14.3, eth3\nN    10.10.9.0/24          [70] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.13.2, eth2\nN    10.10.10.0/24         [70] area: 0.0.0.0\n                           via 10.10.13.2, eth2\n                           via 10.10.14.3, eth3\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth3\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.3/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.019s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.3/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.120s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.3/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.227s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.2/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.075s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3",
+            "error": null
+          },
+          {
+            "name": "r5",
+            "container": "m4-r5",
+            "router_id": "10.10.255.5",
+            "neighbors": [
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m55s",
+                "dead": "0.976s",
+                "address": "10.10.10.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "24m55s",
+                "dead": "0.872s",
+                "address": "10.10.14.2",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.3       1 Full/-          24m55s             0.976s 10.10.10.2      eth1:10.10.10.3                      0     0     0\n10.10.255.4       1 Full/-          24m55s             0.872s 10.10.14.2      eth2:10.10.14.3                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.6.0/24 dev eth3 proto kernel scope link src 10.10.6.2 \n10.10.7.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.8.0/24 dev eth0 proto kernel scope link src 10.10.8.3 \n10.10.9.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.10.0/24 dev eth1 proto kernel scope link src 10.10.10.3 \n10.10.11.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.12.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.14.0/24 dev eth2 proto kernel scope link src 10.10.14.3",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [50] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.6.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.7.0/24          [50] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.8.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.9.0/24          [40] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.11.0/24         [90] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.12.0/24         [100] area: 0.0.0.0\n                           via 10.10.10.2, eth1\n                           via 10.10.14.2, eth2\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.8.3/24, Broadcast 10.10.8.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.119s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.3/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.247s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.3/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.110s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.6.2/24, Broadcast 10.10.6.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.206s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          }
+        ]
+      }
+    },
+    "afterRestore": {
+      "routeWaitMs": 5569,
+      "totalRestoreMs": 7231,
+      "traceroute": {
+        "ok": true,
+        "direction": "a_to_b",
+        "from": "m4-satav-sender",
+        "to": "10.10.6.10",
+        "output": "traceroute to 10.10.6.10 (10.10.6.10), 5 hops max, 60 byte packets\n 1  10.10.5.2  0.141 ms\n 2  10.10.7.3  0.085 ms\n 3  10.10.8.3  0.089 ms\n 4  10.10.6.10  0.098 ms",
+        "expected": [
+          {
+            "node": "r1",
+            "address": "10.10.5.2"
+          },
+          {
+            "node": "r2",
+            "address": "10.10.7.3"
+          },
+          {
+            "node": "r5",
+            "address": "10.10.8.3"
+          }
+        ],
+        "missing": [],
+        "reached_destination": true,
+        "error": null
+      },
+      "ping": {
+        "ok": true,
+        "direction": "a_to_b",
+        "from": "m4-satav-sender",
+        "to": "10.10.6.10",
+        "output": "PING 10.10.6.10 (10.10.6.10) 56(84) bytes of data.\n64 bytes from 10.10.6.10: icmp_seq=1 ttl=61 time=0.210 ms\n64 bytes from 10.10.6.10: icmp_seq=2 ttl=61 time=0.242 ms\n64 bytes from 10.10.6.10: icmp_seq=3 ttl=61 time=0.163 ms\n\n--- 10.10.6.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 408ms\nrtt min/avg/max/mdev = 0.163/0.205/0.242/0.032 ms",
+        "error": null,
+        "loss_pct": 0,
+        "avg_ms": 0.205,
+        "min_ms": 0.163,
+        "max_ms": 0.242
+      },
+      "snapshot": {
+        "routing": "ospf",
+        "ospf": {
+          "area": "0",
+          "maximum_paths": 1,
+          "hello_ms": 250,
+          "dead_ms": 1000,
+          "dead_multiplier": 4
+        },
+        "routers": [
+          {
+            "name": "r1",
+            "container": "m4-r1",
+            "router_id": "10.10.255.1",
+            "neighbors": [
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m12s",
+                "dead": "0.844s",
+                "address": "10.10.7.3",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m11s",
+                "dead": "0.772s",
+                "address": "10.10.9.3",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m10s",
+                "dead": "0.950s",
+                "address": "10.10.11.3",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.2       1 Full/-          25m12s             0.844s 10.10.7.3       eth0:10.10.7.2                       0     0     0\n10.10.255.3       1 Full/-          25m11s             0.772s 10.10.9.3       eth1:10.10.9.2                       0     0     0\n10.10.255.4       1 Full/-          25m10s             0.950s 10.10.11.3      eth2:10.10.11.2                      0     0     0",
+            "routesText": "10.10.5.0/24 dev eth3 proto kernel scope link src 10.10.5.2 \n10.10.6.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.2 \n10.10.8.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.9.0/24 dev eth1 proto kernel scope link src 10.10.9.2 \n10.10.10.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.11.0/24 dev eth2 proto kernel scope link src 10.10.11.2 \n10.10.12.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.9.3 dev eth1 proto ospf metric 20 \n10.10.14.0/24 nhid 18 via 10.10.7.3 dev eth0 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.6.0/24          [30] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [20] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.10.0/24         [40] area: 0.0.0.0\n                           via 10.10.7.3, eth0\n                           via 10.10.9.3, eth1\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.12.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.3, eth0\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.3, eth1\nN    10.10.14.0/24         [70] area: 0.0.0.0\n                           via 10.10.7.3, eth0\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.2/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.052s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.2/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.150s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.2/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.006s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.5.2/24, Broadcast 10.10.5.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.1, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.198s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          },
+          {
+            "name": "r2",
+            "container": "m4-r2",
+            "router_id": "10.10.255.2",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m13s",
+                "dead": "0.882s",
+                "address": "10.10.7.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m09s",
+                "dead": "0.825s",
+                "address": "10.10.12.3",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "7.959s",
+                "dead": "0.790s",
+                "address": "10.10.8.3",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m13s             0.882s 10.10.7.2       eth0:10.10.7.3                       0     0     0\n10.10.255.4       1 Full/-          25m09s             0.825s 10.10.12.3      eth1:10.10.12.2                      0     0     0\n10.10.255.5       1 Full/-          7.959s             0.790s 10.10.8.3       eth2:10.10.8.2                       0     0     0",
+            "routesText": "10.10.5.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 44 via 10.10.8.3 dev eth2 proto ospf metric 20 \n10.10.7.0/24 dev eth0 proto kernel scope link src 10.10.7.3 \n10.10.8.0/24 dev eth2 proto kernel scope link src 10.10.8.2 \n10.10.9.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 44 via 10.10.8.3 dev eth2 proto ospf metric 20 \n10.10.11.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.2 \n10.10.13.0/24 nhid 14 via 10.10.7.2 dev eth0 proto ospf metric 20 \n10.10.14.0/24 nhid 44 via 10.10.8.3 dev eth2 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [20] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.6.0/24          [20] area: 0.0.0.0\n                           via 10.10.8.3, eth2\nN    10.10.7.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.8.0/24          [10] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.9.0/24          [30] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.10.0/24         [30] area: 0.0.0.0\n                           via 10.10.8.3, eth2\nN    10.10.11.0/24         [60] area: 0.0.0.0\n                           via 10.10.7.2, eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [80] area: 0.0.0.0\n                           via 10.10.7.2, eth0\n                           via 10.10.8.3, eth2\nN    10.10.14.0/24         [60] area: 0.0.0.0\n                           via 10.10.8.3, eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.7.3/24, Broadcast 10.10.7.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.106s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 5\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.2/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.021s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 6\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.8.2/24, Broadcast 10.10.8.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.2, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.076s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1",
+            "error": null
+          },
+          {
+            "name": "r3",
+            "container": "m4-r3",
+            "router_id": "10.10.255.3",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m12s",
+                "dead": "0.764s",
+                "address": "10.10.9.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m05s",
+                "dead": "0.952s",
+                "address": "10.10.10.3",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m10s",
+                "dead": "0.969s",
+                "address": "10.10.13.3",
+                "interface": "eth1",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m12s             0.764s 10.10.9.2       eth0:10.10.9.3                       0     0     0\n10.10.255.5       1 Full/-          25m05s             0.952s 10.10.10.3      eth2:10.10.10.2                      0     0     0\n10.10.255.4       1 Full/-          25m10s             0.969s 10.10.13.3      eth1:10.10.13.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.7.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20 \n10.10.9.0/24 dev eth0 proto kernel scope link src 10.10.9.3 \n10.10.10.0/24 dev eth2 proto kernel scope link src 10.10.10.2 \n10.10.11.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 nhid 16 via 10.10.9.2 dev eth0 proto ospf metric 20 \n10.10.13.0/24 dev eth1 proto kernel scope link src 10.10.13.2 \n10.10.14.0/24 nhid 23 via 10.10.10.3 dev eth2 proto ospf metric 20",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.6.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.7.0/24          [30] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.8.0/24          [30] area: 0.0.0.0\n                           via 10.10.10.3, eth2\nN    10.10.9.0/24          [20] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.11.0/24         [70] area: 0.0.0.0\n                           via 10.10.9.2, eth0\nN    10.10.12.0/24         [80] area: 0.0.0.0\n                           via 10.10.9.2, eth0\n                           via 10.10.10.3, eth2\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.14.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.3, eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.9.3/24, Broadcast 10.10.9.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.039s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.2/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.217s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.2/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.3, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.126s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 2",
+            "error": null
+          },
+          {
+            "name": "r4",
+            "container": "m4-r4",
+            "router_id": "10.10.255.4",
+            "neighbors": [
+              {
+                "id": "10.10.255.1",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m12s",
+                "dead": "0.915s",
+                "address": "10.10.11.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m10s",
+                "dead": "0.864s",
+                "address": "10.10.12.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m10s",
+                "dead": "0.805s",
+                "address": "10.10.13.2",
+                "interface": "eth2",
+                "full": true
+              },
+              {
+                "id": "10.10.255.5",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m05s",
+                "dead": "0.861s",
+                "address": "10.10.14.3",
+                "interface": "eth3",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.1       1 Full/-          25m12s             0.915s 10.10.11.2      eth0:10.10.11.3                      0     0     0\n10.10.255.2       1 Full/-          25m10s             0.864s 10.10.12.2      eth1:10.10.12.3                      0     0     0\n10.10.255.3       1 Full/-          25m10s             0.805s 10.10.13.2      eth2:10.10.13.3                      0     0     0\n10.10.255.5       1 Full/-          25m05s             0.861s 10.10.14.3      eth3:10.10.14.2                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 nhid 28 via 10.10.14.3 dev eth3 proto ospf metric 20 \n10.10.7.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 nhid 25 via 10.10.12.2 dev eth1 proto ospf metric 20 \n10.10.9.0/24 nhid 21 via 10.10.11.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 nhid 22 via 10.10.13.2 dev eth2 proto ospf metric 20 \n10.10.11.0/24 dev eth0 proto kernel scope link src 10.10.11.3 \n10.10.12.0/24 dev eth1 proto kernel scope link src 10.10.12.3 \n10.10.13.0/24 dev eth2 proto kernel scope link src 10.10.13.3 \n10.10.14.0/24 dev eth3 proto kernel scope link src 10.10.14.2",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\nN    10.10.6.0/24          [60] area: 0.0.0.0\n                           via 10.10.14.3, eth3\nN    10.10.7.0/24          [60] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.12.2, eth1\nN    10.10.8.0/24          [60] area: 0.0.0.0\n                           via 10.10.12.2, eth1\n                           via 10.10.14.3, eth3\nN    10.10.9.0/24          [70] area: 0.0.0.0\n                           via 10.10.11.2, eth0\n                           via 10.10.13.2, eth2\nN    10.10.10.0/24         [70] area: 0.0.0.0\n                           via 10.10.13.2, eth2\n                           via 10.10.14.3, eth3\nN    10.10.11.0/24         [50] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.12.0/24         [50] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.13.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth3\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.11.3/24, Broadcast 10.10.11.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.042s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.12.3/24, Broadcast 10.10.12.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.140s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.13.3/24, Broadcast 10.10.13.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.249s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.2/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.4, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.096s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 3",
+            "error": null
+          },
+          {
+            "name": "r5",
+            "container": "m4-r5",
+            "router_id": "10.10.255.5",
+            "neighbors": [
+              {
+                "id": "10.10.255.2",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "10.084s",
+                "dead": "0.965s",
+                "address": "10.10.8.2",
+                "interface": "eth0",
+                "full": true
+              },
+              {
+                "id": "10.10.255.3",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m06s",
+                "dead": "0.761s",
+                "address": "10.10.10.2",
+                "interface": "eth1",
+                "full": true
+              },
+              {
+                "id": "10.10.255.4",
+                "priority": 1,
+                "state": "Full/-",
+                "up": "25m06s",
+                "dead": "0.907s",
+                "address": "10.10.14.2",
+                "interface": "eth2",
+                "full": true
+              }
+            ],
+            "neighborsText": "Neighbor ID     Pri State           Up Time         Dead Time Address         Interface                        RXmtL RqstL DBsmL\n10.10.255.2       1 Full/-          10.084s            0.965s 10.10.8.2       eth0:10.10.8.3                       0     0     0\n10.10.255.3       1 Full/-          25m06s             0.761s 10.10.10.2      eth1:10.10.10.3                      0     0     0\n10.10.255.4       1 Full/-          25m06s             0.907s 10.10.14.2      eth2:10.10.14.3                      0     0     0",
+            "routesText": "10.10.5.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.6.0/24 dev eth3 proto kernel scope link src 10.10.6.2 \n10.10.7.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.8.0/24 dev eth0 proto kernel scope link src 10.10.8.3 \n10.10.9.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.10.0/24 dev eth1 proto kernel scope link src 10.10.10.3 \n10.10.11.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.12.0/24 nhid 18 via 10.10.8.2 dev eth0 proto ospf metric 20 \n10.10.13.0/24 nhid 21 via 10.10.10.2 dev eth1 proto ospf metric 20 \n10.10.14.0/24 dev eth2 proto kernel scope link src 10.10.14.3",
+            "ospfRoutesText": "============ OSPF network routing table ============\nN    10.10.5.0/24          [30] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.6.0/24          [10] area: 0.0.0.0\n                           directly attached to eth3\nN    10.10.7.0/24          [20] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.8.0/24          [10] area: 0.0.0.0\n                           directly attached to eth0\nN    10.10.9.0/24          [40] area: 0.0.0.0\n                           via 10.10.8.2, eth0\n                           via 10.10.10.2, eth1\nN    10.10.10.0/24         [20] area: 0.0.0.0\n                           directly attached to eth1\nN    10.10.11.0/24         [70] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.12.0/24         [60] area: 0.0.0.0\n                           via 10.10.8.2, eth0\nN    10.10.13.0/24         [70] area: 0.0.0.0\n                           via 10.10.10.2, eth1\nN    10.10.14.0/24         [50] area: 0.0.0.0\n                           directly attached to eth2\n\n============ OSPF router routing table =============\n\n============ OSPF external routing table ===========",
+            "ospfInterfaceText": "eth0 is up\n  ifindex 2, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.8.3/24, Broadcast 10.10.8.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.153s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth1 is up\n  ifindex 3, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.10.3/24, Broadcast 10.10.10.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 20\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.031s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth2 is up\n  ifindex 4, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.14.3/24, Broadcast 10.10.14.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 50\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.144s\n  Neighbor Count is 1, Adjacent neighbor count is 1\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 1\neth3 is up\n  ifindex 5, MTU 1500 bytes, BW 10000 Mbit <UP,LOWER_UP,BROADCAST,RUNNING,MULTICAST>\n  Internet Address 10.10.6.2/24, Broadcast 10.10.6.255, Area 0.0.0.0\n  MTU mismatch detection: enabled\n  Router ID 10.10.255.5, Network Type POINTOPOINT, Cost: 10\n  Transmit Delay is 1 sec, State Point-To-Point, Priority 1\n  No backup designated router on this network\n  Multicast group memberships: OSPFAllRouters\n  Timer intervals configured, Hello 250ms, Dead 1s, Wait 1s, Retransmit 5\n    Hello due in 0.240s\n  Neighbor Count is 0, Adjacent neighbor count is 0\n  Graceful Restart hello delay: 10s\n  LSA retransmissions: 0",
+            "error": null
+          }
+        ]
+      }
+    }
+  }
+}

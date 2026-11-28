@@ -1,0 +1,8 @@
+{
+  "id": "chain-3",
+  "name": "M2 三路由器",
+  "description": "sender -- r1 -- r2 -- r3 -- receiver；默认在 r2 出口注入损伤，逐跳抓包定位",
+  "topology": "topology/chain-3.json",
+  "compose": "compose/docker-compose.yml",
+  "compose_name": "satav-chain-3"
+}

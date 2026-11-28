@@ -1,0 +1,73 @@
+name: satav-sim-main
+
+services:
+  satav-sender:
+    build: ../../..
+    image: satav-node:latest
+    container_name: satav-sender
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN   # 容器内跑 tc 加损伤的前提
+      - NET_RAW     # tcpdump 抓包需要
+    networks:
+      link-a:
+        ipv4_address: 10.10.1.10
+    volumes:
+      - ../../../server/recordings:/sim/server/recordings
+      - ../../../public/hls:/sim/public/hls
+
+  r1:
+    build: ../../../docker/router
+    image: satav-router:latest
+    container_name: r1
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(cat /proc/sys/net/ipv4/ip_forward)\" = 1"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+    networks:
+      link-a:
+        ipv4_address: 10.10.1.2
+      link-b:
+        ipv4_address: 10.10.2.2
+    volumes:
+      # 逐跳证据 pcap 由 server.js 用 docker exec 写入该挂载点
+      - ../../../server/recordings:/sim/server/recordings
+
+  satav-receiver:
+    build: ../../..
+    image: satav-node:latest
+    container_name: satav-receiver
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    networks:
+      link-b:
+        ipv4_address: 10.10.2.10
+    volumes:
+      - ../../../server/recordings:/sim/server/recordings
+      - ../../../public/hls:/sim/public/hls
+
+networks:
+  # M1：两个独立 L2 网段，唯一跨网段转发点是 r1。
+  # 地址与 experiments/m1-single-router/topology/chain-1.json 保持一致；
+  # scripts/topology-apply.js 会按 IP 反查接口。
+  link-a:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+          gateway: 10.10.1.254
+  link-b:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.2.0/24
+          gateway: 10.10.2.254

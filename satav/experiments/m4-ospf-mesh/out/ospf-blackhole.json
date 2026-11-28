@@ -1,0 +1,417 @@
+{
+  "schema": "satav-topology/1",
+  "id": "ospf-mesh",
+  "description": "M4 OSPF mesh：主路径 sender-r1-r2-r5-receiver，备路径 sender-r1-r3-r5-receiver；r4 为冗余节点",
+  "udp_port": 5000,
+  "routing": "ospf",
+  "ospf": {
+    "area": "0",
+    "maximum_paths": 1,
+    "hello_ms": 250,
+    "dead_ms": 1000,
+    "dead_multiplier": 4
+  },
+  "networks": {
+    "link-s": {
+      "subnet": "10.10.5.0/24",
+      "gateway": "10.10.5.254",
+      "purpose": "sender <-> r1"
+    },
+    "link-d": {
+      "subnet": "10.10.6.0/24",
+      "gateway": "10.10.6.254",
+      "purpose": "r5 <-> receiver"
+    },
+    "link-12": {
+      "subnet": "10.10.7.0/24",
+      "gateway": "10.10.7.254",
+      "purpose": "r1 <-> r2（主路径）"
+    },
+    "link-25": {
+      "subnet": "10.10.8.0/24",
+      "gateway": "10.10.8.254",
+      "purpose": "r2 <-> r5（主路径）"
+    },
+    "link-13": {
+      "subnet": "10.10.9.0/24",
+      "gateway": "10.10.9.254",
+      "purpose": "r1 <-> r3（备路径）"
+    },
+    "link-35": {
+      "subnet": "10.10.10.0/24",
+      "gateway": "10.10.10.254",
+      "purpose": "r3 <-> r5（备路径）"
+    },
+    "link-14": {
+      "subnet": "10.10.11.0/24",
+      "gateway": "10.10.11.254",
+      "purpose": "r1 <-> r4（冗余）"
+    },
+    "link-24": {
+      "subnet": "10.10.12.0/24",
+      "gateway": "10.10.12.254",
+      "purpose": "r2 <-> r4（冗余）"
+    },
+    "link-34": {
+      "subnet": "10.10.13.0/24",
+      "gateway": "10.10.13.254",
+      "purpose": "r3 <-> r4（冗余）"
+    },
+    "link-45": {
+      "subnet": "10.10.14.0/24",
+      "gateway": "10.10.14.254",
+      "purpose": "r4 <-> r5（冗余）"
+    }
+  },
+  "nodes": {
+    "sender": {
+      "container": "m4-satav-sender",
+      "role": "endpoint",
+      "interfaces": {
+        "link-s": {
+          "address": "10.10.5.10"
+        }
+      }
+    },
+    "r1": {
+      "container": "m4-r1",
+      "role": "router",
+      "router_id": "10.10.255.1",
+      "interfaces": {
+        "link-s": {
+          "address": "10.10.5.2",
+          "cost": 10
+        },
+        "link-12": {
+          "address": "10.10.7.2",
+          "cost": 10
+        },
+        "link-13": {
+          "address": "10.10.9.2",
+          "cost": 20
+        },
+        "link-14": {
+          "address": "10.10.11.2",
+          "cost": 50
+        }
+      }
+    },
+    "r2": {
+      "container": "m4-r2",
+      "role": "router",
+      "router_id": "10.10.255.2",
+      "interfaces": {
+        "link-12": {
+          "address": "10.10.7.3",
+          "cost": 10
+        },
+        "link-25": {
+          "address": "10.10.8.2",
+          "cost": 10
+        },
+        "link-24": {
+          "address": "10.10.12.2",
+          "cost": 50
+        }
+      }
+    },
+    "r3": {
+      "container": "m4-r3",
+      "role": "router",
+      "router_id": "10.10.255.3",
+      "interfaces": {
+        "link-13": {
+          "address": "10.10.9.3",
+          "cost": 20
+        },
+        "link-35": {
+          "address": "10.10.10.2",
+          "cost": 20
+        },
+        "link-34": {
+          "address": "10.10.13.2",
+          "cost": 50
+        }
+      }
+    },
+    "r4": {
+      "container": "m4-r4",
+      "role": "router",
+      "router_id": "10.10.255.4",
+      "interfaces": {
+        "link-14": {
+          "address": "10.10.11.3",
+          "cost": 50
+        },
+        "link-24": {
+          "address": "10.10.12.3",
+          "cost": 50
+        },
+        "link-34": {
+          "address": "10.10.13.3",
+          "cost": 50
+        },
+        "link-45": {
+          "address": "10.10.14.2",
+          "cost": 50
+        }
+      }
+    },
+    "r5": {
+      "container": "m4-r5",
+      "role": "router",
+      "router_id": "10.10.255.5",
+      "interfaces": {
+        "link-25": {
+          "address": "10.10.8.3",
+          "cost": 10
+        },
+        "link-35": {
+          "address": "10.10.10.3",
+          "cost": 20
+        },
+        "link-45": {
+          "address": "10.10.14.3",
+          "cost": 50
+        },
+        "link-d": {
+          "address": "10.10.6.2",
+          "cost": 10
+        }
+      }
+    },
+    "receiver": {
+      "container": "m4-satav-receiver",
+      "role": "endpoint",
+      "interfaces": {
+        "link-d": {
+          "address": "10.10.6.10"
+        }
+      }
+    }
+  },
+  "paths": {
+    "a_to_b": {
+      "id": "primary",
+      "description": "sender -> r1 -> r2 -> r5 -> receiver",
+      "from": "sender",
+      "to": "receiver",
+      "hops": [
+        {
+          "node": "r1",
+          "ingress_link": "link-s",
+          "egress_link": "link-12"
+        },
+        {
+          "node": "r2",
+          "ingress_link": "link-12",
+          "egress_link": "link-25"
+        },
+        {
+          "node": "r5",
+          "ingress_link": "link-25",
+          "egress_link": "link-d"
+        }
+      ]
+    },
+    "b_to_a": {
+      "id": "primary",
+      "description": "receiver -> r5 -> r2 -> r1 -> sender",
+      "from": "receiver",
+      "to": "sender",
+      "hops": [
+        {
+          "node": "r5",
+          "ingress_link": "link-d",
+          "egress_link": "link-25"
+        },
+        {
+          "node": "r2",
+          "ingress_link": "link-25",
+          "egress_link": "link-12"
+        },
+        {
+          "node": "r1",
+          "ingress_link": "link-12",
+          "egress_link": "link-s"
+        }
+      ]
+    }
+  },
+  "failover": {
+    "fault": {
+      "id": "primary-down",
+      "type": "blackhole",
+      "node": "r2",
+      "link": "link-25",
+      "description": "主路径 r2->r5 链路中断，期望切到备路径 r1->r3->r5"
+    },
+    "alternatePaths": {
+      "a_to_b": {
+        "id": "via-r3",
+        "description": "sender -> r1 -> r3 -> r5 -> receiver",
+        "from": "sender",
+        "to": "receiver",
+        "hops": [
+          {
+            "node": "r1",
+            "ingress_link": "link-s",
+            "egress_link": "link-13"
+          },
+          {
+            "node": "r3",
+            "ingress_link": "link-13",
+            "egress_link": "link-35"
+          },
+          {
+            "node": "r5",
+            "ingress_link": "link-35",
+            "egress_link": "link-d"
+          }
+        ]
+      },
+      "b_to_a": {
+        "id": "via-r3",
+        "description": "receiver -> r5 -> r3 -> r1 -> sender",
+        "from": "receiver",
+        "to": "sender",
+        "hops": [
+          {
+            "node": "r5",
+            "ingress_link": "link-d",
+            "egress_link": "link-35"
+          },
+          {
+            "node": "r3",
+            "ingress_link": "link-35",
+            "egress_link": "link-13"
+          },
+          {
+            "node": "r1",
+            "ingress_link": "link-13",
+            "egress_link": "link-s"
+          }
+        ]
+      }
+    }
+  },
+  "captures": {
+    "e2e": {
+      "node": "receiver",
+      "link": "link-d",
+      "role": "end-to-end",
+      "feeds_metrics": true,
+      "direction": "a_to_b"
+    }
+  },
+  "routes": [
+    {
+      "node": "sender",
+      "destination": "10.10.6.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.7.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.8.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.9.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.10.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.11.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.12.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.13.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "sender",
+      "destination": "10.10.14.0/24",
+      "via": "10.10.5.2",
+      "link": "link-s"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.5.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.7.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.8.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.9.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.10.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.11.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.12.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.13.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    },
+    {
+      "node": "receiver",
+      "destination": "10.10.14.0/24",
+      "via": "10.10.6.2",
+      "link": "link-d"
+    }
+  ]
+}

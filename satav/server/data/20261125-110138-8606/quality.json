@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/p4_PhKkIR/missed_A/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/p4_PhKkIR/missed_A/rec.ts",
+  "refPackets": 956,
+  "recPackets": 945,
+  "recDecodedFrames": 945,
+  "refFrames": 956,
+  "recFrames": 945,
+  "lostPackets": 11,
+  "discardRate": 0.011506276150627616,
+  "remainingRate": 0.9884937238493724,
+  "auLossRate": null,
+  "lossRate": 0.011506276150627616,
+  "lostDecodedFrames": 11,
+  "decodedLossRate": 0.011506276150627616,
+  "consecutive": {
+    "totalLost": 12,
+    "runs": 2,
+    "maxRun": 11
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}

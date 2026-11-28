@@ -1,0 +1,108 @@
+Date: 2026-11-18
+Version: v4 EOF strict media
+Controller tests: 15 PASS
+Integration/regression tests: 8 PASS, including real child-process EOF drain with synthetic UDP inputs and fake muxer (not FFmpeg).
+SAT-AV test files: 11 PASS
+JS syntax and Python 3.8 grammar: PASS
+Reused platform hashes unchanged: PASS
+Actual Linux/FFmpeg v4 integration: NOT RUN on this Windows development host. Run stable first, then switch only after stable passes.
+
+=== P1 update, 2026-11-23, executed on beiyou614master (bupt) ===
+Host: kernel 6.8.0-85-generic, Python 3.10.12, project Node 22.23.5 (exec bit fixed), FFmpeg/ffprobe 4.4.2 (apt).
+Version: 4.1-p1-seq-reorder. Media datagrams carry a 12-byte seq header; receiver does bounded gap-wait reordering, default 60 ms.
+Offline tests: controller 15 PASS; tests 23 PASS (15 new: protocol roundtrip/rejection, in-order, swap repair, gap timeout, late drop, duplicates, capacity, wrap, tail drain, pcap de-header).
+Offline replay of recorded arrivals (diagnostic reference, not live recovery claims):
+  historical switch 8395 packets: 2 gaps resolved, reordered == ref.ts byte-identical.
+  local failed v4 stable 2679 packets: 13 held, max 13.973 ms, byte-identical after reorder.
+  same live capture at 20 ms: 10 packets dropped, mismatch; at 60 ms: 1 gap resolved, max wait 42.662 ms, byte-identical.
+Live runs:
+  smoke 10s  v4_20261123_221539_1139091_smoke            PASS, 914/914 packets, reordered == ref.ts. (gap_events counter was over-counting in this build; fixed and unit-tested afterwards, media verdict unaffected.)
+  stable 30s v4_20261123_221729_1142640_stable           PASS, 637 frames, decoder stderr empty.
+  stable 30s v4_20261123_222540_1162121_stable           PASS, 1 live gap repaired (max hold 14.802 ms): raw arrival 634 frames vs reordered/rec 637 frames, decoder clean.
+  switch120s v4_20261123_221830_1145309_switch_recovery  PASS, 2548 frames, no gap observed.
+  switch120s v4_20261123_222159_1153483_switch_recovery  FAIL (20 ms window): 10 late packets declared missing, recording_frame_complete 6 frames. Kept as honest evidence.
+  switch120s v4_20261123_222629_1164375_switch_recovery  PASS, 2548 frames, no gap observed.
+  switch120s v4_20261123_222859_1171076_switch_recovery  PASS, 3 gaps resolved live, 0 missing, max hold 11.604 ms; raw arrival 2546 frames with H.264 warnings vs reordered/rec/HLS 2548 frames clean; reordered == ref.ts.
+Sequence overhead measured: 10732 packets, 128784 header bytes (12 B/packet), 0 send errors.
+Root cause of reordering NOT uniquely identified: per-hop 10 s/60 s diagnostics (16 capture points, 6266 packets) showed no inversion; tc/ethtool settings verified successful. CPU/scheduler stalls remain an open factor.
+Not measured: browser playback stalls, VMAF quality. Historical v4 results below are from another host (/home/master, kernel 5.15) and are not a re-validation on this host.
+
+
+test_all_failed_and_short_remaining (test_logic.LogicTests.test_all_failed_and_short_remaining) ... ok
+test_background_must_receive_after_recovery (test_logic.LogicTests.test_background_must_receive_after_recovery) ... ok
+test_distinct_flow_routes_and_sids (test_logic.LogicTests.test_distinct_flow_routes_and_sids) ... ok
+test_failed_run_report_preserves_missing_data (test_logic.LogicTests.test_failed_run_report_preserves_missing_data) ... ok
+test_linux_command_plan (test_logic.LogicTests.test_linux_command_plan) ... ok
+test_metric_and_reset (test_logic.LogicTests.test_metric_and_reset) ... ok
+test_paths (test_logic.LogicTests.test_paths) ... ok
+test_policy_information_boundary (test_logic.LogicTests.test_policy_information_boundary) ... ok
+test_poll_does_not_wait_for_unfinished_probe (test_logic.LogicTests.test_poll_does_not_wait_for_unfinished_probe) ... ok
+test_prefix_validation (test_logic.LogicTests.test_prefix_validation) ... ok
+test_recovery_gate_rejects_original_route_loss (test_logic.LogicTests.test_recovery_gate_rejects_original_route_loss) ... ok
+test_regression_gate_requires_other_flow_progress (test_logic.LogicTests.test_regression_gate_requires_other_flow_progress) ... ok
+test_restore_repairs_both_addresses_routes_and_sid (test_logic.LogicTests.test_restore_repairs_both_addresses_routes_and_sid) ... ok
+test_send_failures_are_not_hidden_as_zero_loss (test_logic.LogicTests.test_send_failures_are_not_hidden_as_zero_loss) ... ok
+test_timeout_returns_failure_without_wait (test_logic.LogicTests.test_timeout_returns_failure_without_wait) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.109s
+
+OK
+READY
+test_only_flow1_mirrors_media_not_probe_routes (test_integration.IntegrationTests.test_only_flow1_mirrors_media_not_probe_routes) ... ok
+test_real_core_parser_separates_srh_and_decapped_udp (test_integration.IntegrationTests.test_real_core_parser_separates_srh_and_decapped_udp) ... ok
+test_real_pipeline_has_same_reference_and_network_encoding (test_integration.IntegrationTests.test_real_pipeline_has_same_reference_and_network_encoding) ... ok
+test_collector_drains_pipe_and_child_exits_on_eof (test_v4.MediaV4Tests.test_collector_drains_pipe_and_child_exits_on_eof) ... ok
+test_complete_recording_passes_but_receiver_loss_fails (test_v4.MediaV4Tests.test_complete_recording_passes_but_receiver_loss_fails) ... ok
+test_empty_or_unfinished_hls_rejected (test_v4.MediaV4Tests.test_empty_or_unfinished_hls_rejected) ... ok
+test_old_v3_false_positive_is_rejected (test_v4.MediaV4Tests.test_old_v3_false_positive_is_rejected) ... ok
+test_unsupported_node_rejected_before_ffmpeg (test_v4.MediaV4Tests.test_unsupported_node_rejected_before_ffmpeg) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.221s
+
+OK
+frr-parse.test.js: 0
+[OK] frr parse tests passed
+metrics-hub.test.js: 0
+metrics-hub tests OK
+pcap-hub.test.js: 0
+[OK] pcap-hub tests passed
+pcap-metrics.test.js: 0
+a_to_b: {
+  packets: 99,
+  ts_packets: 99,
+  lost: 2,
+  loss_pct: 1.9802,
+  dup: 1,
+  kbps: 175,
+  jitter: 0
+}
+b_to_a: { ts_packets: 5, lost: 0 }
+incremental: {
+  packets: 100,
+  ts_packets: 100,
+  bytes: 21600,
+  lost_packets: 0,
+  loss_pct: 0,
+  duplicate_packets: 0,
+  reorder_packets: 0,
+  loss_runs: 0,
+  loss_burst_max: 0,
+  jitter_ms: 0
+}
+pcap-metrics tests OK
+report-hop.test.js: 0
+[OK] report-hop tests passed
+report-m4.test.js: 0
+[OK] report M4 tests passed
+report-topology.test.js: 0
+[OK] report topology tests passed
+topology-chain-3.test.js: 0
+[OK] chain-3 topology tests passed
+topology-ospf.test.js: 0
+[OK] topology ospf tests passed
+topology-runtime.test.js: 0
+[OK] topology-runtime tests passed
+topology.test.js: 0
+[OK] topology tests passed

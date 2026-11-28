@@ -1,0 +1,7 @@
+{
+  "id": "chain-1",
+  "name": "M1 单路由器",
+  "description": "sender -- link-a -- r1 -- link-b -- receiver；tc 注入点在 r1 出口",
+  "topology": "topology/chain-1.json",
+  "compose": "compose/docker-compose.yml"
+}

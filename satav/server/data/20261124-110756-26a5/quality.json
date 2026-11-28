@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/p2_smoke/rec.ts",
+  "refPackets": 212,
+  "recPackets": 212,
+  "recDecodedFrames": 212,
+  "refFrames": 212,
+  "recFrames": 212,
+  "lostPackets": 0,
+  "discardRate": 0,
+  "remainingRate": 1,
+  "auLossRate": null,
+  "lossRate": 0,
+  "lostDecodedFrames": 0,
+  "decodedLossRate": 0,
+  "consecutive": {
+    "totalLost": 1,
+    "runs": 1,
+    "maxRun": 1
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}

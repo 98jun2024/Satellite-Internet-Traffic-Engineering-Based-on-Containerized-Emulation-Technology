@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卫星音视频仿真系统</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+<!-- 引入 zero-md -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/zero-md@3?register"></script>
+<style>
+  :root{
+    --bg:#10141a;
+    --bg2:#151b24;
+    --panel:#181f2a;
+    --panel2:#1d2531;
+    --line:#26303e;
+    --line2:#2f3b4c;
+    --text:#e7edf5;
+    --muted:#8b98a8;
+    --dim:#5d6b7c;
+    --teal:#2dd4bf;
+    --teal2:#14b8a6;
+    --amber:#f5b84b;
+    --red:#f2606a;
+    --green:#45d483;
+    --blue:#5aa7f2;
+    --violet:#9d8bf0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:12px; /* 稍微调小全局字号 */
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  .app{display:flex;flex-direction:column;height:100vh}
+  /* header */
+  .topbar{
+    display:flex;align-items:center;gap:14px;
+    padding:8px 16px;border-bottom:1px solid var(--line); /* 减小 padding */
+    background:linear-gradient(180deg,#171e28,#121821);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .mark{
+    width:28px;height:28px;border-radius:7px;flex:none;
+    display:grid;place-items:center;background:rgba(45,212,191,.12);
+    border:1px solid rgba(45,212,191,.35);color:var(--teal);
+  }
+  .brand h1{font-size:14px;font-weight:600;margin:0;letter-spacing:.2px}
+  .brand small{display:block;color:var(--dim);font-size:10px;font-weight:400;margin-top:1px}
+  .topbar .spacer{flex:1}
+  .status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;border:1px solid var(--line2);background:var(--panel2);font-size:11px;white-space:nowrap}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--dim);flex:none}
+  .dot.run{background:var(--green);box-shadow:0 0 0 3px rgba(69,212,131,.15)}
+  .dot.idle{background:var(--dim)}
+  .dot.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(245,184,75,.15)}
+  .dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(242,96,106,.15)}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;justify-content:center;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--text);
+    padding:6px 12px;border-radius:7px;cursor:pointer;font-size:12px;
+    font-family:inherit;transition:.15s;white-space:nowrap;
+  }
+  .btn:hover{border-color:#3c4a5d;background:#212a38}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--teal2);border-color:var(--teal2);color:#052e28;font-weight:600}
+  .btn.primary:hover{background:var(--teal);border-color:var(--teal)}
+  .btn.danger{background:#3a1f25;border-color:#5a2c34;color:#f6b0b6}
+  .btn.danger:hover{background:#4a262e;border-color:#71343e}
+  .btn.ghost{background:transparent}
+  .btn svg{width:14px;height:14px;flex:none}
+  
+  /* layout */
+  .main{flex:1;display:grid;grid-template-columns:300px minmax(0,1fr) 380px;gap:10px;padding:10px;min-height:0}
+  .col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+  .col.scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2f3b4c transparent}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+  .panel-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:#cdd8e4}
+  .panel-head .ico{color:var(--teal);display:grid;place-items:center}
+  .panel-head .ico svg{width:14px;height:14px}
+  .panel-head .spacer{flex:1}
+  .panel-head .hint{font-weight:400;color:var(--dim);font-size:11px}
+  .panel-body{padding:10px;overflow:auto;scrollbar-width:thin;scrollbar-color:#2f3b4c transparent}
+
+  /* 左侧双列网格参数区 */
+  #paramEditor { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
+  #paramEditor .section-label { grid-column: 1 / -1; margin: 10px 0 2px; }
+  #paramEditor .toggle { grid-column: 1 / -1; margin-top: 8px; }
+  .field:has(.range-wrap) { grid-column: 1 / -1; } /* 滑块独占一行 */
+  
+  .field{margin-bottom:0}
+  .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:.2px}
+  .field .row{display:flex;gap:8px}
+  .field .row>*{flex:1}
+  select,input[type=text],input[type=number]{
+    width:100%;background:#121821;border:1px solid var(--line2);color:var(--text);
+    padding:5px 6px;border-radius:6px;font-size:12px;font-family:inherit;
+  }
+  input[type=range]{width:100%;accent-color:var(--teal);height:18px}
+  select:focus,input:focus{outline:none;border-color:var(--teal2)}
+  .seg{display:flex;background:#121821;border:1px solid var(--line2);border-radius:7px;padding:2px;gap:2px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);padding:5px 4px;border-radius:5px;font-size:11px;cursor:pointer;font-family:inherit}
+  .seg button.on{background:#24313f;color:var(--text);font-weight:600}
+  .range-wrap{display:flex;align-items:center;gap:8px}
+  .range-wrap input{flex:1}
+  .range-val{font-variant-numeric:tabular-nums;color:var(--text);font-size:11px;min-width:46px;text-align:right}
+  .toggle{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .toggle .lab{font-size:12px;color:var(--muted)}
+  .switch{position:relative;width:36px;height:20px;flex:none;cursor:pointer}
+  .switch input{opacity:0;width:0;height:0}
+  .switch .track{position:absolute;inset:0;background:#26303e;border-radius:20px;transition:.18s}
+  .switch .track:before{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;background:#7e8b9b;border-radius:50%;transition:.18s}
+  .switch input:checked+.track{background:var(--teal2)}
+  .switch input:checked+.track:before{transform:translateX(16px);background:#052e28}
+  .section-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px}
+  .dir-tab{display:flex;gap:4px;margin-bottom:8px}
+  .dir-tab button{flex:1;padding:4px;border:1px solid var(--line2);background:#121821;color:var(--muted);border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit}
+  .dir-tab button.on{background:#24313f;color:var(--text);border-color:#3c4a5d}
+
+  /* meters */
+  .meter{height:6px;background:#121821;border-radius:3px;overflow:hidden}
+  .meter>div{height:100%;width:0;background:linear-gradient(90deg,var(--teal2),var(--teal));transition:width .08s linear}
+  .src-card{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line2);border-radius:7px;background:#141b24;cursor:pointer;margin-bottom:6px;transition:.15s}
+  .src-card:hover{border-color:#3c4a5d}
+  .src-card.on{border-color:var(--teal2);background:rgba(20,184,166,.06)}
+  .src-card .ic{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;background:#1d2834;color:var(--teal);flex:none}
+  .src-card .ic svg{width:14px;height:14px}
+  .src-card .nm{font-size:12px;font-weight:600}
+  .src-card .ds{font-size:10px;color:var(--dim)}
+  
+  /* receiver & topology */
+  .rx-wrap{position:relative;flex:1;min-height:150px;display:flex;align-items:center;justify-content:center;background:#0b0f15;overflow:hidden}
+  .rx-wrap video,.rx-wrap canvas{width:100%;height:100%;object-fit:contain;display:block}
+  .rx-overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:12px;background:rgba(11,15,21,.72);text-align:center}
+  .rx-stamp{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);border:1px solid var(--line2);color:#9ff3e6;padding:2px 6px;border-radius:5px;font-size:11px;font-variant-numeric:tabular-nums}
+  .topo{position:relative;flex:1;min-height:150px}
+  .topo canvas{position:absolute;inset:0;width:100%;height:100%}
+  .link-badge{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+  .link-badge span{font-size:10px;padding:2px 7px;border-radius:4px;background:rgba(0,0,0,.5);color:var(--muted)}
+
+  /* charts & metrics */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .metric{background:#121821;border:1px solid var(--line);border-radius:7px;padding:6px 8px}
+  .metric .k{font-size:10px;color:var(--dim)}
+  .metric .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;margin:1px 0 4px;letter-spacing:-.2px}
+  .metric .v small{font-size:10px;color:var(--dim);font-weight:400}
+  .metric canvas{width:100%;height:28px;display:block}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
+  /* events */
+  .events{max-height:110px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2f3b4c transparent}
+  .evt{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--line);font-size:11px}
+  .evt:last-child{border-bottom:0}
+  .evt .t{font-variant-numeric:tabular-nums;color:var(--dim);min-width:62px}
+  .evt .tag{font-size:9px;padding:1px 6px;border-radius:4px;background:#1d2834;color:var(--muted)}
+  .evt .tag.outage{background:#3a1f25;color:#f6a0a7}
+  .evt .tag.switch{background:#332a18;color:#f0c674}
+  .evt .tag.apply{background:#12302a;color:#8fe3c4}
+  .timeline{position:relative;height:24px;background:#121821;border:1px solid var(--line);border-radius:6px;margin-bottom:8px;overflow:hidden}
+  .timeline .play{position:absolute;top:0;bottom:0;width:2px;background:var(--teal);z-index:2}
+  .timeline .bar{position:absolute;top:0;bottom:0;background:rgba(45,212,191,.18);z-index:1}
+  .timeline .mark{position:absolute;top:4px;width:3px;height:16px;border-radius:2px}
+  .timeline .mark.outage{background:var(--red)}
+  .timeline .mark.switch{background:var(--amber)}
+  
+  /* History List */
+  .hist{display:flex;flex-direction:column;gap:4px}
+  .hist-item{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#121821;border:1px solid var(--line);border-radius:6px;font-size:11px}
+  .hist-item .n{font-weight:600}
+  .hist-item .s{margin-left:auto;color:var(--dim)}
+  .hist-item a.s { color: var(--teal); text-decoration: none; }
+  .hist-item a.s:hover { text-decoration: underline; }
+  .empty{color:var(--dim);font-size:11px;text-align:center;padding:18px 8px}
+  
+  /* ---------- 右侧 Tab 样式 ---------- */
+  .right-tabs-container { display: flex; flex-direction: column; height: 100%; }
+  .tab-header { display: flex; gap: 4px; padding: 0 4px 8px 4px; }
+  .tab-header label {
+    flex: 1; text-align: center; padding: 6px; cursor: pointer; font-size: 12px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--muted); transition: 0.15s;
+  }
+  .tab-header label:hover { background: var(--panel2); color: var(--text); }
+  .tab-content { display: none; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; scrollbar-width: thin; }
+  .right-tab-radio { display: none; }
+  
+  /* 纯 CSS 控制 Tab 切换 */
+  #tab-metrics:checked ~ .right-tabs-container .tab-header label[for="tab-metrics"],
+  #tab-qoe:checked ~ .right-tabs-container .tab-header label[for="tab-qoe"],
+  #tab-misc:checked ~ .right-tabs-container .tab-header label[for="tab-misc"] {
+    background: #24313f; color: var(--text); font-weight: 600; border-color: #3c4a5d;
+  }
+  #tab-metrics:checked ~ .right-tabs-container #content-metrics,
+  #tab-qoe:checked ~ .right-tabs-container #content-qoe,
+  #tab-misc:checked ~ .right-tabs-container #content-misc {
+    display: flex;
+  }
+
+  /* responsive */
+  @media (max-width:1180px){
+    .main{grid-template-columns:280px minmax(0,1fr);grid-template-rows:auto 1fr}
+    .col.right{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+    .col.right .panel{flex:1;min-width:280px}
+  }
+  @media (max-width:760px){
+    body{overflow:auto}
+    .main{grid-template-columns:1fr;height:auto}
+    .col{overflow:visible}
+    .rx-wrap{min-height:190px}
+  }
+
+  /* --- 报告弹窗样式 --- */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(11, 15, 21, 0.8);
+    backdrop-filter: blur(2px); z-index: 1000; display: none;
+    align-items: center; justify-content: center;
+  }
+  .modal-content {
+    background: var(--panel); border: 1px solid var(--line2);
+    border-radius: 8px; width: 85%; max-width: 900px; height: 85%;
+    display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); overflow: hidden;
+    resize: both; min-width: 400px; min-height: 300px; /* 支持拖拽 */
+  }
+  .modal-header {
+    padding: 10px 16px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; background: var(--panel2);
+  }
+  .modal-body { flex: 1; overflow: auto; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c3.5 5 12.5 5 16 0"/><path d="M4 19c4.5 7 11.5 7 16 0"/><circle cx="12" cy="9" r="2.4"/><path d="M8.5 9a3.5 3.5 0 0 1 7 0"/></svg>
+      </div>
+      <div>
+        <h1>卫星音视频仿真系统</h1>
+        <small>SAT-AV · 链路层业务仿真控制台</small>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="status">
+      <span class="pill"><span class="dot idle" id="runDot"></span><span id="runState">待机</span></span>
+      <span class="pill"><span class="dot" id="linkDot"></span><span id="linkState">链路未建立</span></span>
+      <span class="pill" id="clockPill">--:--:--</span>
+    </div>
+    <button class="btn ghost" id="faultBtn" style="display:none" disabled title="M4 主路径故障注入">断主链路</button>
+    <button class="btn primary" id="startBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      <span id="startLbl">启动实验</span>
+    </button>
+    <button class="btn danger" id="stopBtn" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      停止
+    </button>
+  </header>
+
+  <div class="main">
+    <!-- LEFT -->
+    <div class="col scroll">
+      <div class="panel">
+        <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span>信号源 <span class="spacer"></span><span class="hint" id="srcState">未接入</span></div>
+        <div class="panel-body" id="sourceList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4z"/><path d="M13 13h7v7h-7z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/></svg></span>场景模板 <span class="spacer"></span><span class="hint" id="scnHint">V1.0</span></div>
+        <div class="panel-body">
+          <select id="scenarioSel"></select>
+          <div class="section-label">链路参数方向</div>
+          <div class="dir-tab">
+            <button id="tabAB" class="on">A → B 下行</button>
+            <button id="tabBA">B → A 上行</button>
+          </div>
+          <!-- 这里的 #paramEditor 会应用 CSS Grid 双列布局 -->
+          <div id="paramEditor"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 6 4-14 2 8h6"/></svg></span>事件时间线 <span class="spacer"></span><button class="btn ghost" id="addOutage" style="padding:2px 7px;font-size:11px">+ 中断</button><button class="btn ghost" id="addSwitch" style="padding:2px 7px;font-size:11px">+ 切换</button></div>
+        <div class="panel-body">
+          <div class="timeline" id="timeline"><div class="bar" id="tlBar"></div><div class="play" id="tlPlay"></div></div>
+          <div class="events" id="events"><div class="empty">运行后事件将在此显示</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="col">
+      <div class="panel" style="flex:1.25">
+        <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></span>链路拓扑与包流 <span class="spacer"></span><span class="hint" id="pktCount">0 包在途</span></div>
+        <div class="topo">
+          <canvas id="topoCanvas"></canvas>
+          <div class="link-badge"><span id="badgeAB">A→B · 待配置</span><span id="badgeBA">B→A · 待配置</span></div>
+        </div>
+      </div>
+
+      <div class="panel" style="flex:1">
+        <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/></svg></span>接收端展示 <span class="spacer"></span><span class="hint" id="rxInfo">B 端还原</span></div>
+        <div class="rx-wrap">
+          <video id="rxVideo" autoplay muted playsinline></video>
+          <div class="rx-stamp" id="rxStamp">--</div>
+          <div class="rx-overlay" id="rxOverlay" style="display:none">
+            <span class="big">媒体中断</span>
+            <span class="ts" id="rxOverlayTs">最后收包 --</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT (改为 Tab 结构) -->
+    <div class="col right" style="overflow: hidden;">
+      <input type="radio" name="right-tab" id="tab-metrics" class="right-tab-radio" checked>
+      <input type="radio" name="right-tab" id="tab-qoe" class="right-tab-radio">
+      <input type="radio" name="right-tab" id="tab-misc" class="right-tab-radio">
+
+      <div class="right-tabs-container">
+        <!-- Tab 切换头部 -->
+        <div class="tab-header">
+          <label for="tab-metrics">实时指标</label>
+          <label for="tab-qoe">体验质量 QoE</label>
+          <label for="tab-misc">模式与记录</label>
+        </div>
+
+        <!-- Tab 1: 实时指标 -->
+        <div class="tab-content" id="content-metrics">
+          <div class="panel" style="border:none; background:transparent;">
+            <div class="panel-head" style="padding-left:0; border:none;"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 2 4-6"/></svg></span>核心指标 <span class="spacer"></span><span class="hint">1s 采样</span></div>
+            <div class="panel-body" style="padding:0;">
+              <div class="grid2" id="metricsGrid"></div>
+              <div class="legend" style="margin-top:8px">
+                <span><i style="background:var(--teal)"></i>发送</span>
+                <span><i style="background:var(--blue)"></i>接收</span>
+                <span><i style="background:var(--red)"></i>丢包</span>
+                <span><i style="background:var(--amber)"></i>抖动/时延</span>
+              </div>
+              <div class="legend" id="srcLegend" style="margin-top:4px;font-size:10px">
+                <span><i style="background:var(--teal)"></i>measured 实测</span>
+                <span><i style="background:#8b98a8"></i>configured 配置</span>
+                <span><i style="background:var(--blue)"></i>derived 推导</span>
+                <span><i style="background:var(--red)"></i>unavailable 未采集</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: QoE -->
+        <div class="tab-content" id="content-qoe">
+          <div class="panel" style="border:none; background:transparent;">
+            <div class="panel-head" style="padding-left:0; border:none;"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>会话体验 <span class="spacer"></span></div>
+            <div class="panel-body" style="padding:0;">
+              <div class="grid2">
+                <div class="metric"><div class="k">首帧时延</div><div class="v" id="qoe_firstFrame" style="color:var(--teal)">—<small>ms</small></div></div>
+                <div class="metric"><div class="k">卡顿次数</div><div class="v" id="qoe_stallCount" style="color:var(--red)">0<small>次</small></div></div>
+                <div class="metric"><div class="k">卡顿总时长</div><div class="v" id="qoe_stallDur" style="color:var(--amber)">0<small>s</small></div></div>
+                <div class="metric"><div class="k">卡顿率</div><div class="v" id="qoe_stallRatio" style="color:var(--red)">0<small>%</small></div></div>
+                <div class="metric"><div class="k" id="qoe_lossLabel">帧减少率</div><div class="v" id="qoe_lossRate" style="color:var(--red)">—<small>%</small></div></div>
+                <div class="metric"><div class="k" id="qoe_decodedLabel">解码帧减少率</div><div class="v" id="qoe_decodedLoss" style="color:var(--red)">—<small>%</small></div></div>
+                <div class="metric"><div class="k">最大连续丢失</div><div class="v" id="qoe_maxRun" style="color:var(--amber)">—<small>帧</small></div></div>
+                <div class="metric"><div class="k">SSIM（匹配帧）</div><div class="v" id="qoe_ssim" style="color:var(--teal)">—</div></div>
+                <div class="metric"><div class="k">PSNR（匹配帧）</div><div class="v" id="qoe_psnr" style="color:var(--teal)">—</div></div>
+                <div class="metric"><div class="k">VMAF（匹配帧）</div><div class="v" id="qoe_vmaf" style="color:var(--teal)">—</div></div>
+                <div class="metric"><div class="k">最差 2s 窗口 VMAF</div><div class="v" id="qoe_window" style="color:var(--amber)">—</div></div>
+                <div class="metric"><div class="k">冻结总时长</div><div class="v" id="qoe_freeze" style="color:var(--amber)">—<small>ms</small></div></div>
+                <div class="metric"><div class="k">音频中断</div><div class="v" id="qoe_audio" style="color:var(--amber)">—<small>ms</small></div></div>
+              </div>
+              <div class="hint" id="qoe_modeHint" style="margin-top:8px;font-size:10px;line-height:1.4"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 模式与记录 -->
+        <div class="tab-content" id="content-misc">
+          <div class="panel">
+            <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg></span>对讲与模式</div>
+            <div class="panel-body">
+              <div class="toggle">
+                <span class="lab">双向对讲模拟</span>
+                <label class="switch"><input type="checkbox" id="talkback"><span class="track"></span></label>
+              </div>
+              <div class="section-label">播放策略</div>
+              <div class="seg" id="playMode">
+                <button data-mode="realtime" class="on">实时通话</button>
+                <button data-mode="monitor">稳定监看</button>
+              </div>
+              <div class="section-label">编码策略</div>
+              <div class="seg" id="encPolicy">
+                <button data-mode="fixed" class="on">固定码率</button>
+                <button data-mode="adaptive">自适应</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="flex:1">
+            <div class="panel-head"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M12 7v5l3 3"/></svg></span>运行记录 <span class="spacer"></span><span class="hint" id="historyHint">/api/runs</span></div>
+            <div class="panel-body">
+              <div class="hist" id="history"><div class="empty">尚无实验记录</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 报告模态框 (带有 zero-md) -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <span style="font-weight:600;font-size:14px;color:var(--text);">实验报告预览</span>
+      <button class="btn ghost" id="closeReportBtn" style="padding:4px 8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <zero-md id="reportContainer">
+        <template>
+          <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/atom-one-dark.min.css">
+          <style>
+            :host { display: block; color: var(--text); font-family: inherit; line-height: 1.6; }
+            h1, h2, h3, h4, h5, h6 { color: var(--text); border-bottom: 1px solid var(--line); padding-bottom: 0.3em; margin-top: 1.5em; margin-bottom: 0.5em; }
+            table { border-collapse: collapse; width: 100%; margin-bottom: 1rem; display: block; overflow-x: auto; }
+            th, td { border: 1px solid var(--line); padding: 8px; text-align: left; }
+            th { background: var(--panel2); }
+            pre { background: #121821; padding: 12px; border-radius: 6px; border: 1px solid var(--line); overflow-x: auto; max-width: 100%; }
+            code { font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+            p code, li code { background: var(--panel2); padding: 2px 5px; border-radius: 4px; color: var(--teal); }
+            pre code { background: transparent; padding: 0; color: inherit; }
+            blockquote { border-left: 4px solid var(--teal); margin: 0 0 1em 0; padding-left: 1em; color: var(--muted); }
+          </style>
+        </template>
+      </zero-md>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* 原有的所有 JavaScript 逻辑完全保留，未做任何修改 */
+const $ = s => document.querySelector(s);
+const now = () => performance.now();
+const fmtKbps = v => v>=1000 ? (v/1000).toFixed(1)+'M' : Math.round(v)+'k';
+const pad2 = n => String(n).padStart(2,'0');
+const hhmmss = ms => {
+  const s=Math.floor(ms/1000), h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60;
+  return pad2(h)+':'+pad2(m)+':'+pad2(ss);
+};
+
+const DEFAULTS = {
+  delay_ms:0, jitter_ms:0, distribution:'uniform', rate_kbps:100000,
+  queue_limit_packets:8000, loss_model:'none', loss_pct:0,
+  p_gb:0.01, p_bg:0.10, loss_good:0.0, loss_bad:0.25,
+  reorder_pct:0, duplicate_pct:0, outage:false
+};
+function dir(over){ return Object.assign({}, DEFAULTS, over); }
+const SCENARIOS = {
+  baseline:{ name:'基准链路', desc:'无损伤，测量系统开销', a_to_b:dir({}), b_to_a:dir({}), events:[] },
+  geo:{ name:'GEO 高时延', desc:'每方向 260ms + 10ms 抖动', a_to_b:dir({delay_ms:260,jitter_ms:10,distribution:'normal'}), b_to_a:dir({delay_ms:260,jitter_ms:10,distribution:'normal'}), events:[] },
+  leo:{ name:'LEO 时变链路', desc:'20~80ms 周期时变', a_to_b:dir({delay_ms:30,jitter_ms:6,distribution:'normal'}), b_to_a:dir({delay_ms:30,jitter_ms:6,distribution:'normal'}),
+    events:[
+      {sequence:1, offset_ms:10000, type:'set_link', direction:'a_to_b', patch:{delay_ms:80}},
+      {sequence:2, offset_ms:20000, type:'set_link', direction:'a_to_b', patch:{delay_ms:20}},
+      {sequence:3, offset_ms:30000, type:'set_link', direction:'a_to_b', patch:{delay_ms:70}},
+      {sequence:4, offset_ms:40000, type:'set_link', direction:'a_to_b', patch:{delay_ms:25}}
+    ] },
+  weak:{ name:'弱链路', desc:'带宽受限 + 1% 随机丢包；45 s 后自动切为突发 GE（坏态 50%）', a_to_b:dir({rate_kbps:350,loss_model:'random',loss_pct:1.0,queue_limit_packets:400}), b_to_a:dir({rate_kbps:160,loss_model:'random',loss_pct:0.5}),
+    events:[{sequence:1, offset_ms:45000, type:'set_link', direction:'a_to_b', patch:{loss_model:'gilbert_elliott',p_gb:0.02,p_bg:0.25,loss_bad:0.5}}] },
+  outage:{ name:'间歇中断', desc:'60s 后双向中断 5s', a_to_b:dir({delay_ms:120,jitter_ms:5,distribution:'normal'}), b_to_a:dir({delay_ms:120,jitter_ms:5,distribution:'normal'}),
+    events:[{sequence:1, offset_ms:60000, type:'outage', directions:['a_to_b','b_to_a'], duration_ms:5000}] }
+};
+
+const state = {
+  running:false, sourceType:'camera', playMode:'realtime', encPolicy:'fixed',
+  talkback:false, scenario:'baseline', dir:'a_to_b', startedAt:0, t0:0,
+  config:{}, events:[], eventIndex:0, eventLog:[], eventMarks:[],
+  runSeq:1, totalRunTime:0, lastPlaying:0,
+  hlsRetry:0,
+  everPlayed:false, videoInfo:'',
+  mediaStream:null, recorder:null, ws:null, hls:null,
+  charts:{ tx:[], rx:[], loss:[], jit:[], delay:[] },
+  rateTx:0, rateRx:0, lossPct:0, jitterEst:0, avgDelay:0, stallTotal:0,
+  link:null, config:null, liveConfig:null, runId:null,
+  sources:{tx:'derived',rx:'derived',loss:'configured',jit:'configured',delay:'configured',stall:'measured'},
+  streamStartAt:0, firstFrameMs:0,
+  stallDuration:0, stallStartAt:0, playStartAt:0, playTime:0,
+  quality:null,
+  faultAvailable:false, faultId:null, faultDown:false, routing:null,
+  sampleT:now()
+};
+
+const SOURCES = [
+  {id:'camera', name:'摄像头 + 麦克风', ds:'本机实时采集', icon:'cam'},
+  {id:'mic', name:'麦克风', ds:'语音输入', icon:'mic'}
+];
+function iconFor(id){
+  if(id==='mic') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg>';
+}
+
+const sourceList = $('#sourceList');
+SOURCES.forEach(s=>{
+  const d=document.createElement('div');
+  d.className='src-card'+(s.id===state.sourceType?' on':'');
+  d.dataset.id=s.id;
+  d.innerHTML=`<span class="ic">${iconFor(s.id)}</span><div><div class="nm">${s.name}</div><div class="ds">${s.ds}</div></div><div class="right"><span class="dot" style="background:${s.id===state.sourceType?'var(--green)':'var(--dim)'}"></span></div>`;
+  d.onclick=()=>{ if(state.running) return; state.sourceType=s.id; renderSources(); };
+  sourceList.appendChild(d);
+});
+function renderSources(){
+  sourceList.querySelectorAll('.src-card').forEach(c=>{
+    const on=c.dataset.id===state.sourceType;
+    c.classList.toggle('on',on);
+    c.querySelector('.right .dot').style.background=on?'var(--green)':'var(--dim)';
+  });
+}
+
+const scenarioSel=$('#scenarioSel');
+Object.keys(SCENARIOS).forEach(k=>{
+  const o=document.createElement('option'); o.value=k; o.textContent=SCENARIOS[k].name; scenarioSel.appendChild(o);
+});
+scenarioSel.value=state.scenario;
+scenarioSel.onchange=()=>{
+  if(state.running){ scenarioSel.value=state.scenario; return; }
+  state.scenario=scenarioSel.value; loadScenario();
+};
+
+function loadScenario(){
+  const sc=SCENARIOS[state.scenario];
+  state.config={ a_to_b:Object.assign({},sc.a_to_b), b_to_a:Object.assign({},sc.b_to_a) };
+  state.events=sc.events.map(e=>Object.assign({},e,{planned_at:e.offset_ms}));
+  $('#scnHint').textContent=sc.desc;
+  buildEventMarks();
+  renderParams(); renderBadges();
+}
+
+const PARAM_DEFS=[
+  ['delay_ms','时延','ms',0,3000,1],
+  ['jitter_ms','抖动','ms',0,500,1],
+  ['rate_kbps','带宽','kbps',8,20000,1],
+  ['queue_limit_packets','队列上限','包',20,20000,1],
+  ['loss_pct','丢包率','%',0,20,0.1],
+  ['reorder_pct','乱序','%',0,50,1],
+  ['duplicate_pct','重复','%',0,50,1]
+];
+function renderParams(){
+  const cfg=state.config[state.dir];
+  const e=$('#paramEditor');
+  let h='';
+  if(state.routing==='ospf'){
+    h+=`<div style="padding:6px 8px;margin-bottom:8px;border:1px solid #5a2c34;background:#3a1f25;color:#f6b0b6;border-radius:6px;font-size:11px;line-height:1.5">M4 OSPF 拓扑未配置 tc 注入点：这里的时延/带宽/丢包/乱序等参数不生效；断链请用顶部“断主链路”。</div>`;
+  }
+  h+=`<div class="field"><label>丢包模型</label><select id="p_loss_model">
+    <option value="none"${cfg.loss_model==='none'?' selected':''}>无</option>
+    <option value="random"${cfg.loss_model==='random'?' selected':''}>随机 (Bernoulli)</option>
+    <option value="gilbert_elliott"${cfg.loss_model==='gilbert_elliott'?' selected':''}>突发 (Gilbert-Elliott)</option>
+  </select></div>`;
+  h+=`<div class="field"><label>抖动分布</label><select id="p_distribution">
+    <option value="uniform"${cfg.distribution==='uniform'?' selected':''}>均匀</option>
+    <option value="normal"${cfg.distribution==='normal'?' selected':''}>正态</option>
+  </select></div>`;
+  PARAM_DEFS.forEach(([k,lab,unit,min,max,step])=>{
+    const show = (k==='loss_pct' && cfg.loss_model==='none') ? 'display:none' : '';
+    const value = (cfg[k] === undefined || cfg[k] === null) ? DEFAULTS[k] : cfg[k];
+    h+=`<div class="field" data-k="${k}" style="${show}"><label>${lab}</label><div class="range-wrap"><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${value}"><span class="range-val" data-k="${k}">${fmtNum(value)}${unit==='kbps'?'k':unit}</span></div></div>`;
+  });
+  if(cfg.loss_model==='gilbert_elliott'){
+    h+=`<div class="section-label">突发模型参数</div>`;
+    h+=geParam('p_gb','好→坏概率',cfg.p_gb,0,1,0.01);
+    h+=geParam('p_bg','坏→好概率',cfg.p_bg,0,1,0.01);
+    h+=geParam('loss_good','好态丢包',cfg.loss_good,0,1,0.01);
+    h+=geParam('loss_bad','坏态丢包',cfg.loss_bad,0,1,0.01);
+  }
+  h+=`<div class="toggle" style="margin-top:12px"><span class="lab">中断 (outage)</span><label class="switch"><input type="checkbox" id="p_outage" ${cfg.outage?'checked':''}><span class="track"></span></label></div>`;
+  e.innerHTML=h;
+  e.querySelector('#p_loss_model').onchange=ev=>{ setParam('loss_model',ev.target.value); renderParams(); };
+  e.querySelector('#p_distribution').onchange=ev=>{ setParam('distribution',ev.target.value); };
+  e.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>setParam(r.dataset.k, parseFloat(r.value)));
+  e.querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>setParam(c.id.replace('p_',''), c.checked));
+}
+function geParam(k,lab,v,min,max,step){
+  return `<div class="field"><label>${lab}</label><div class="range-wrap"><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><span class="range-val" data-k="${k}">${(+v).toFixed(2)}</span></div></div>`;
+}
+function fmtNum(v){ return v%1===0 ? String(Math.round(v)) : String(Math.round(v*100)/100); }
+function setParam(k,v){
+  const cfg=state.config[state.dir];
+  cfg[k]=v;
+  if(state.running){
+    logEvent('apply', state.dir, `参数 ${k} → ${typeof v==='number'?v:v}`);
+    clearTimeout(applyTimer);
+    applyTimer = setTimeout(()=>{
+      sendControl({ type:'apply', direction:state.dir, params:state.config[state.dir] });
+    }, 300);
+  }
+  if(k==='loss_model') renderParams();
+  const out=$('#paramEditor');
+  if(out.querySelector(`.range-val[data-k="${k}"]`)){
+    out.querySelector(`.range-val[data-k="${k}"]`).textContent = fmtNum(v)+(k==='rate_kbps'?'k':'');
+  }
+  renderBadges();
+}
+$('#tabAB').onclick=()=>{ state.dir='a_to_b'; $('#tabAB').classList.add('on'); $('#tabBA').classList.remove('on'); renderParams(); };
+$('#tabBA').onclick=()=>{ state.dir='b_to_a'; $('#tabBA').classList.add('on'); $('#tabAB').classList.remove('on'); renderParams(); };
+
+async function startPublishing(){
+  const isMic = state.sourceType==='mic';
+  const constraints = isMic
+    ? { audio:{echoCancellation:true,noiseSuppression:true}, video:false }
+    : { video:{width:1280,height:720,frameRate:25}, audio:{echoCancellation:true,noiseSuppression:true} };
+  const stream = await navigator.mediaDevices.getUserMedia(constraints);
+  state.mediaStream = stream;
+
+  let mime;
+  if (isMic) {
+    mime = 'video/webm;codecs=opus';
+    if (!MediaRecorder.isTypeSupported(mime)) mime = 'video/webm';
+  } else {
+    const candidates = [
+      'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+      'video/mp4',
+      'video/webm;codecs=vp8,opus',
+      'video/webm'
+    ];
+    mime = candidates.find(c => MediaRecorder.isTypeSupported(c)) || 'video/webm';
+  }
+  console.log('[media] 使用格式：', mime);
+  const recorder = new MediaRecorder(stream, { mimeType:mime, videoBitsPerSecond:2000000 });
+  state.recorder = recorder;
+
+  const ws = new WebSocket(`ws://${location.host}/stream/publish`);
+  ws.binaryType = 'arraybuffer';
+  state.ws = ws;
+
+  let txBytes = 0, lastTxBytes = 0, lastTxAt = performance.now();
+  recorder.ondataavailable = e => {
+    if (e.data && e.data.size > 0 && ws.readyState === WebSocket.OPEN) {
+      ws.send(e.data);
+      txBytes += e.data.size;
+      const t = performance.now();
+      const dt = (t - lastTxAt) / 1000;
+      if (dt >= 1) {
+        const kbps = Math.round((txBytes - lastTxBytes) * 8 / dt / 1000);
+        ws.send(JSON.stringify({ type: 'tx_rate', kbps }));
+        lastTxBytes = txBytes;
+        lastTxAt = t;
+      }
+    }
+  };
+  recorder.onstop = () => { try{ ws.close(); }catch(e){} };
+
+  await new Promise((resolve,reject)=>{
+    ws.onopen = resolve;
+    ws.onerror = () => reject(new Error('WebSocket 连接失败，请确认后端服务已启动'));
+  });
+  try{
+    ws.send(JSON.stringify({
+      type:'run_meta',
+      scenario: SCENARIOS[state.scenario].name,
+      sourceType: state.sourceType,
+      encPolicy: state.encPolicy
+    }));
+  }catch(e){}
+  recorder.start(1000);
+  $('#srcState').textContent = SOURCES.find(s=>s.id===state.sourceType).name;
+}
+function startReceiving(){
+  state.streamStartAt = now();
+  const video = $('#rxVideo');
+  if(typeof Hls==='undefined'){ $('#rxStamp').textContent='hls.js 未加载'; showInterrupt(); return; }
+  const src = `${location.protocol}//${location.host}/hls/playlist.m3u8`;
+  if(Hls.isSupported()){
+    if(state.hls){ try{ state.hls.destroy(); }catch(e){} state.hls=null; }
+    const hls = new Hls({
+      liveSyncDurationCount:3, liveMaxLatencyDurationCount:8, maxBufferLength:10,
+      enableWorker:true,
+      manifestLoadingTimeOut:4000, manifestLoadingMaxRetry:6, manifestLoadingRetryDelay:500,
+      levelLoadingTimeOut:4000, levelLoadingMaxRetry:6, levelLoadingRetryDelay:500,
+      fragLoadingTimeOut:8000, fragLoadingMaxRetry:8, fragLoadingRetryDelay:300
+    });
+    state.hls = hls;
+    hls._mediaRetry = 0;
+    hls.loadSource(src);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, ()=>video.play().catch(()=>{}));
+    hls.on(Hls.Events.ERROR, (evt,data)=>{
+      if(!data || !data.fatal) return;
+      if(data.type === Hls.ErrorTypes.NETWORK_ERROR){
+        hls.startLoad();
+      } else if(data.type === Hls.ErrorTypes.MEDIA_ERROR){
+        if(hls._mediaRetry < 3){ hls._mediaRetry++; hls.recoverMediaError(); }
+        else if(state.running && state.hls===hls && state.hlsRetry<10){ state.hlsRetry++; setTimeout(startReceiving,1500); }
+        else { showInterrupt(); }
+      } else {
+        if(state.running && state.hls===hls && state.hlsRetry<10){ state.hlsRetry++; setTimeout(startReceiving,1500); }
+        else { showInterrupt(); }
+      }
+    });
+  } else if(video.canPlayType('application/vnd.apple.mpegurl')){
+    video.src=src;
+    video.addEventListener('loadedmetadata', ()=>video.play().catch(()=>{}));
+  } else {
+    $('#rxStamp').textContent='当前浏览器不支持 HLS';
+    showInterrupt();
+    return;
+  }
+  $('#rxStamp').textContent='等待播放…';
+}
+function stopReceiving(){
+  const video = $('#rxVideo');
+  if(state.hls){ try{ state.hls.destroy(); }catch(e){} state.hls=null; }
+  try{ video.pause(); }catch(e){}
+  video.removeAttribute('src');
+  video.load();
+}
+function teardown(){
+  const stream=state.mediaStream, rec=state.recorder;
+  state.mediaStream=null; state.recorder=null;
+  if(rec && rec.state!=='inactive'){ try{ rec.stop(); }catch(e){} }
+  if(state.ws){ try{ state.ws.close(); }catch(e){} state.ws=null; }
+  if(stream){ setTimeout(()=>stream.getTracks().forEach(t=>t.stop()), 300); }
+  stopReceiving();
+}
+
+let latestMetrics = null;
+let inFlight = [];
+let dropMarks = [];
+
+function clamp(v,min,max){ return Math.min(max, Math.max(min, v)); }
+function quadPoint(p0,p1,p2,t){
+  const mt = 1 - t;
+  return {
+    x: mt*mt*p0.x + 2*mt*t*p1.x + t*t*p2.x,
+    y: mt*mt*p0.y + 2*mt*t*p1.y + t*t*p2.y
+  };
+}
+function computeFlightMs(){
+  const n = (latestMetrics && latestMetrics.network) || {};
+  let baseMs = (Number(n.rtt_ms) || 0) / 2;
+  if (baseMs < 250) baseMs = 250;
+  const jitter = Number(n.jitter_ms) || 0;
+  return Math.max(20, baseMs + (Math.random()*2 - 1)*jitter);
+}
+function computeVideoSize(){
+  const v = (latestMetrics && latestMetrics.video) || {};
+  const bitrateKbps = Number(v.bitrate_kbps) || 0;
+  const fps = Number(v.fps) || 25;
+  const bitsPerFrame = fps > 0 ? (bitrateKbps*1000)/fps : 0;
+  return clamp(3 + bitsPerFrame/20000, 3, 8);
+}
+function packetPos(dir,t,ax,ay,bx,by,sy,midx){
+  const p0 = dir==='b_to_a' ? {x:bx,y:by} : {x:ax,y:ay};
+  const p2 = dir==='b_to_a' ? {x:ax,y:ay} : {x:bx,y:by};
+  const p1 = {x:midx, y: dir==='a_to_b' ? sy-8 : sy+26};
+  return quadPoint(p0,p1,p2,t);
+}
+function updatePackets(ax,ay,bx,by,sy,midx){
+  const tNow = performance.now();
+  const next = [];
+  for (const p of inFlight){
+    const progress = (tNow - p.bornAt) / p.flightMs;
+    if (progress >= 1) continue;
+    if (p.willDrop && progress >= 0.5){
+      const pos = packetPos(p.dir, progress, ax, ay, bx, by, sy, midx);
+      dropMarks.push({x:pos.x, y:pos.y, t:tNow});
+      continue;
+    }
+    next.push(p);
+  }
+  if (next.length > 300) next.splice(0, next.length - 300);
+  inFlight = next;
+}
+function drawPackets(ctx,ax,ay,bx,by,sy,midx){
+  const tNow = performance.now();
+  for (const p of inFlight){
+    const progress = (tNow - p.bornAt) / p.flightMs;
+    const pos = packetPos(p.dir, progress, ax, ay, bx, by, sy, midx);
+    let alpha = 1;
+    if (progress > 0.9) alpha = Math.max(0, 1 - (progress - 0.9) / 0.1);
+    ctx.globalAlpha = alpha;
+    if (p.type === 'audio'){
+      ctx.fillStyle = 'rgba(45,212,191,0.25)';
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2dd4bf';
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, 3, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#f5b84b';
+      ctx.beginPath(); ctx.arc(pos.x, pos.y, p.size || 3, 0, Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  dropMarks = dropMarks.filter(d => tNow - d.t < 300);
+  if (dropMarks.length){
+    ctx.fillStyle = '#f2606a';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    for (const d of dropMarks) ctx.fillText('X', d.x, d.y);
+  }
+}
+function drawInfoBar(ctx,W,H){
+  const m = latestMetrics;
+  if (!m) return;
+  const v = m.video || {}, n = m.network || {};
+  const fps = Math.round(Number(v.fps) || 0);
+  const loss = Number(n.loss_pct) || 0;
+  const flight = Math.max(250, Math.round((Number(n.rtt_ms) || 0) / 2));
+  const txt = `视频 ${fps} 包/s · 音频 50 包/s · 飞行 ${flight}ms · 丢包 ${loss.toFixed(1)}%`;
+  ctx.save();
+  ctx.font = '10px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left';
+  const w = ctx.measureText(txt).width + 14;
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.fillRect(6, H - 24, w, 18);
+  ctx.fillStyle = '#8b98a8';
+  ctx.fillText(txt, 13, H - 12);
+  ctx.restore();
+}
+
+const packetEngine = {
+  videoTimer: null,
+  audioTimer: null,
+  lastVideoBitrate: 0,
+  lastAudioBitrate: 0,
+  lastFps: 0,
+  lastLossPct: 0,
+  lastRtt: 0,
+  lastJitter: 0,
+  fps(){
+    const v = latestMetrics && latestMetrics.video;
+    const f = v && Number(v.fps);
+    return f > 0 ? f : 25;
+  },
+  startVideoTimer(){
+    if (this.videoTimer) clearInterval(this.videoTimer);
+    const fps = this.fps();
+    const interval = Math.max(20, Math.round(1000 / fps));
+    this.lastFps = fps;
+    this.videoTimer = setInterval(() => this.spawnVideo(), interval);
+  },
+  stopVideoTimer(){
+    if (this.videoTimer){ clearInterval(this.videoTimer); this.videoTimer = null; }
+  },
+  startAudioTimer(){
+    if (this.audioTimer) clearInterval(this.audioTimer);
+    this.audioTimer = setInterval(() => this.spawnAudio(), 20);
+  },
+  stopAudioTimer(){
+    if (this.audioTimer){ clearInterval(this.audioTimer); this.audioTimer = null; }
+  },
+  start(){
+    this.startAudioTimer();
+    this.startVideoTimer();
+  },
+  stop(){
+    this.stopVideoTimer();
+    this.stopAudioTimer();
+    this.lastFps = 0;
+  },
+  update(){
+    if (!state.running) return;
+    const m = latestMetrics;
+    if (!m) return;
+    const v = m.video || {}, a = m.audio || {}, n = m.network || {};
+    if (v.bitrate_kbps != null) this.lastVideoBitrate = Number(v.bitrate_kbps) || 0;
+    if (a.bitrate_kbps != null) this.lastAudioBitrate = Number(a.bitrate_kbps) || 0;
+    this.lastLossPct = Number(n.loss_pct) || 0;
+    this.lastRtt = Number(n.rtt_ms) || 0;
+    this.lastJitter = Number(n.jitter_ms) || 0;
+    const fps = Number(v.fps) || 0;
+    if (fps > 0 && fps !== this.lastFps) this.startVideoTimer();
+    if (!this.audioTimer) this.startAudioTimer();
+    if (!this.videoTimer) this.startVideoTimer();
+  },
+  spawnVideo(){
+    const n = (latestMetrics && latestMetrics.network) || {};
+    inFlight.push({
+      dir: 'a_to_b',
+      type: 'video',
+      bornAt: performance.now(),
+      flightMs: computeFlightMs(),
+      size: computeVideoSize(),
+      willDrop: (Math.random() * 100) < (Number(n.loss_pct) || 0)
+    });
+  },
+  spawnAudio(){
+    const n = (latestMetrics && latestMetrics.network) || {};
+    inFlight.push({
+      dir: 'a_to_b',
+      type: 'audio',
+      bornAt: performance.now(),
+      flightMs: computeFlightMs(),
+      size: 2,
+      willDrop: (Math.random() * 100) < (Number(n.loss_pct) || 0)
+    });
+  }
+};
+function drawTopo(t){
+  const c=$('#topoCanvas');
+  const dpr=window.devicePixelRatio||1;
+  const r=c.parentElement.getBoundingClientRect();
+  const W=Math.max(10,r.width), H=Math.max(10,r.height);
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+  const ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const ax=W*0.10, bx=W*0.90, sy=H*0.22, ay=H*0.62, by=H*0.62;
+  const midx=(ax+bx)/2;
+  function path(dir){ ctx.beginPath(); ctx.moveTo(ax,ay); ctx.quadraticCurveTo(midx,dir==='a_to_b'?sy-8:sy+26,bx,by); return {p0:{x:ax,y:ay},p1:{x:midx,y:sy},p2:{x:bx,y:by}}; }
+  const ab=path('a_to_b');
+  ctx.strokeStyle='rgba(90,167,242,.20)'; ctx.lineWidth=2; ctx.setLineDash([5,6]);
+  ctx.beginPath(); ctx.moveTo(ab.p0.x,ab.p0.y); ctx.quadraticCurveTo(ab.p1.x,ab.p1.y,ab.p2.x,ab.p2.y); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(157,139,240,.16)';
+  ctx.beginPath(); ctx.moveTo(bx,by); ctx.quadraticCurveTo(midx,sy+26,ax,ay); ctx.stroke();
+  const sat={x:midx,y:sy};
+  ctx.save();
+  ctx.translate(sat.x,sat.y);
+  ctx.fillStyle='#1d2531'; ctx.strokeStyle='#2f3b4c'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#2dd4bf';
+  ctx.beginPath(); ctx.arc(0,0,7,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#2dd4bf'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-14,-14); ctx.lineTo(-24,-24); ctx.moveTo(14,-14); ctx.lineTo(24,-24); ctx.stroke();
+  ctx.fillStyle='#5d6b7c'; ctx.font='10px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('卫星链路',0,34);
+  ctx.restore();
+  node(ctx,ax,ay,'A','发送端','#5aa7f2');
+  node(ctx,bx,by,'B','接收端','#2dd4bf');
+  if(state.config.a_to_b.outage){
+    ctx.strokeStyle='rgba(242,96,106,.7)'; ctx.lineWidth=2; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(ab.p0.x,ab.p0.y); ctx.quadraticCurveTo(ab.p1.x,ab.p1.y,ab.p2.x,ab.p2.y); ctx.stroke(); ctx.setLineDash([]);
+  }
+  updatePackets(ax, ay, bx, by, sy, midx);
+  drawPackets(ctx, ax, ay, bx, by, sy, midx);
+  drawInfoBar(ctx, W, H);
+  $('#pktCount').textContent = inFlight.length + ' 包在途';
+}
+function node(ctx,x,y,label,sub,color){
+  ctx.save();
+  ctx.fillStyle='#1d2531'; ctx.strokeStyle=color; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x-34,y-20,68,40,8) : ctx.rect(x-34,y-20,68,40); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=color; ctx.textAlign='center';
+  ctx.font='bold 15px sans-serif'; ctx.fillText(label,x,y-1);
+  ctx.fillStyle='#8b98a8'; ctx.font='10px "Microsoft YaHei",sans-serif'; ctx.fillText(sub,x,y+13);
+  ctx.restore();
+}
+
+const METRICS=[
+  {key:'tx', label:'发送码率', unit:'kbps', color:'#2dd4bf', srcKey:'tx', val:()=>state.rateTx},
+  {key:'rx', label:'链路吞吐', unit:'kbps', color:'#5aa7f2', srcKey:'rx', val:()=>state.rateRx},
+  {key:'loss', label:'实测丢包率', unit:'%', color:'#f2606a', srcKey:'loss', val:()=>state.lossPct},
+  {key:'jit', label:'抖动', unit:'ms', color:'#f5b84b', srcKey:'jit', val:()=>state.jitterEst},
+  {key:'delay', label:'RTT（配置）', unit:'ms', color:'#9d8bf0', srcKey:'delay', val:()=>state.avgDelay},
+  {key:'stall', label:'卡顿/欠载', unit:'次', color:'#f2606a', srcKey:'stall', val:()=>state.stallTotal}
+];
+const metricEls={};
+function buildMetrics(){
+  const g=$('#metricsGrid'); g.innerHTML='';
+  METRICS.forEach(m=>{
+    const d=document.createElement('div'); d.className='metric';
+    d.innerHTML=`<div class="k"><i class="src-dot" id="src_${m.key}" style="display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;background:#8b98a8"></i>${m.label}</div><div class="v" id="mv_${m.key}" style="color:${m.color}">0<small>${m.unit}</small></div><canvas id="mc_${m.key}"></canvas>`;
+    g.appendChild(d);
+    metricEls[m.key]={v:document.getElementById('mv_'+m.key), c:document.getElementById('mc_'+m.key)};
+  });
+}
+const SRC_COLORS={measured:'#2dd4bf',configured:'#8b98a8',derived:'#5aa7f2',unavailable:'#f2606a'};
+function updateSourceBadges(){
+  METRICS.forEach(m=>{
+    const dot=document.getElementById('src_'+m.key); if(!dot) return;
+    const src=state.sources[m.srcKey]||'unavailable';
+    dot.style.background=SRC_COLORS[src]||'#8b98a8';
+    dot.title=`口径：${src}`;
+  });
+}
+function sampleMetrics(){
+  const t=now();
+  if(t-state.sampleT<1000) return;
+  state.sampleT=t;
+  if(!state.running) return;
+  push(state.charts.tx, state.rateTx);
+  push(state.charts.rx, state.rateRx);
+  push(state.charts.loss, state.lossPct);
+  push(state.charts.jit, state.jitterEst);
+  push(state.charts.delay, state.avgDelay);
+  drawMetrics();
+  updateQoe();
+}
+function push(a,v){ a.push(v); if(a.length>120) a.shift(); }
+function drawMetrics(){
+  METRICS.forEach(m=>{
+    const key=m.key;
+    const el=metricEls[key]; if(!el) return;
+    el.v.innerHTML=fmtVal(m.val(),m.unit,key);
+    const data=state.charts[key]||[];
+    const c=el.c; if(!c) return;
+    const W=c.clientWidth||90, H=28, dpr=window.devicePixelRatio||1;
+    if(c.width!==Math.round(W*dpr)){ c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+    const ctx=c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    if(data.length<2){ return; }
+    const max=Math.max(1,...data);
+    ctx.strokeStyle=m.color; ctx.lineWidth=1.4; ctx.beginPath();
+    data.forEach((v,i)=>{ const x=i/(data.length-1)*(W-2)+1; const y=H-2-(v/max)*(H-6); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.stroke();
+    ctx.globalAlpha=.10; ctx.lineTo(W-1,H); ctx.lineTo(1,H); ctx.closePath(); ctx.fillStyle=m.color; ctx.fill(); ctx.globalAlpha=1;
+  });
+}
+function fmtVal(v,unit,key){
+  if(key==='loss') return (v||0).toFixed(1)+'<small>%</small>';
+  if(key==='stall') return String(Math.round(v))+'<small>次</small>';
+  if(key==='delay'||key==='jit') return (v||0).toFixed(0)+'<small>ms</small>';
+  if(key==='tx'||key==='rx') return Math.round(v||0)+'<small>kbps</small>';
+  return String(Math.round(v||0));
+}
+function updateQoe(){
+  const denom = state.stallDuration + state.playTime;
+  const ratio = denom > 0 ? state.stallDuration / denom * 100 : 0;
+  $('#qoe_firstFrame').innerHTML = state.firstFrameMs > 0 ? Math.round(state.firstFrameMs)+'<small>ms</small>' : '—<small>ms</small>';
+  $('#qoe_stallCount').innerHTML = String(state.stallTotal)+'<small>次</small>';
+  $('#qoe_stallDur').innerHTML = (state.stallDuration/1000).toFixed(1)+'<small>s</small>';
+  $('#qoe_stallRatio').innerHTML = ratio.toFixed(1)+'<small>%</small>';
+  const q = state.quality;
+  if(q && q.ok){
+    const mode = q.mode || 'discard';
+    const primary = (mode === 'raw' || mode === 'mixed')
+      ? (q.auLossRate != null ? q.auLossRate : q.lossRate)
+      : (q.discardRate != null ? q.discardRate : q.lossRate);
+    $('#qoe_lossLabel').textContent = mode === 'raw'
+      ? 'raw 帧丢失率'
+      : (mode === 'mixed' ? 'raw 帧丢失率（pcap）' : 'discard 后帧减少率');
+    $('#qoe_decodedLabel').textContent = mode === 'raw'
+      ? '解码帧减少率'
+      : 'discard 后解码帧减少率';
+    $('#qoe_lossRate').innerHTML = (primary*100).toFixed(2)+'<small>%</small>';
+    $('#qoe_decodedLoss').innerHTML = (q.decodedLossRate != null ? (q.decodedLossRate*100).toFixed(2) : '—')+'<small>%</small>';
+    const cons = (mode === 'mixed' && q.rawConsecutive != null) ? q.rawConsecutive : q.consecutive;
+    $('#qoe_maxRun').innerHTML = (cons != null ? String(cons.maxRun) : '—')+'<small>帧</small>';
+    $('#qoe_ssim').textContent = (q.ssim && q.ssim.ok) ? Number(q.ssim.mean).toFixed(4) : '—';
+    $('#qoe_psnr').textContent = (q.psnr && q.psnr.ok)
+      ? (q.psnr.infiniteFrames === q.psnr.frames ? '∞' : Number(q.psnr.mean).toFixed(2) + ' dB')
+      : '—';
+    const vmaf = q.vmaf || (q.quality && q.quality.vmaf) || null;
+    $('#qoe_vmaf').textContent = (vmaf && vmaf.ok) ? Number(vmaf.mean).toFixed(2) : '—';
+    $('#qoe_vmaf').title = (vmaf && vmaf.ok) ? `${vmaf.frames} 帧 / ${vmaf.model||''}` : ((vmaf && vmaf.reason) || '未采集');
+    const wins = q.windows || (q.quality && q.quality.windows) || [];
+    const wv = wins.map(w=>w.vmaf).filter(v=>typeof v==='number');
+    $('#qoe_window').textContent = wv.length ? Number(Math.min(...wv)).toFixed(2) : '—';
+    $('#qoe_window').title = wins.length ? `${wins.length} 个 2 s 窗口` : '未采集';
+    const fz = q.freeze || (q.quality && q.quality.freeze) || null;
+    $('#qoe_freeze').innerHTML = (fz && fz.ok) ? Math.round(fz.total_ms)+'<small>ms</small>' : '—<small>ms</small>';
+    $('#qoe_freeze').title = (fz && fz.ok) ? `freezedetect · ${(fz.events||[]).length} 段` : ((fz && fz.reason) || '未采集');
+    const au = q.audio || (q.quality && q.quality.audio) || null;
+    $('#qoe_audio').innerHTML = (au && au.ok) ? Math.round(au.total_ms)+'<small>ms</small>' : '—<small>ms</small>';
+    $('#qoe_audio').title = (au && au.ok) ? `silencedetect · ${(au.events||[]).length} 段` : ((au && au.reason) || '未采集');
+    const remainVal = q.remainingRate;
+    const remain = remainVal != null ? (remainVal * 100).toFixed(1) + '%' : '—';
+    const remainNote = (remainVal != null && remainVal > 1)
+      ? `（rec/ref=${remain}，计数口径异常，不能当作网络丢包率）`
+      : '';
+    const modeHint = mode === 'raw'
+      ? 'MEASURE_RAW：没有 discardcorrupt，可用于丢包/帧数分析'
+      : (mode === 'mixed'
+        ? `raw 来自 pcap 抓包；HLS discard 后剩余 ${remain}，后者不是网络丢包率${remainNote}`
+        : `normal 模式：discard 后剩余 ${remain}，这个比例不是网络丢包率${remainNote}`);
+    const ssimHint = (q.ssim && q.ssim.ok)
+      ? `；SSIM 基于 ${q.ssim.frames} 个 PTS 匹配帧` +
+        (q.ssim.warning ? `（${q.ssim.warning}）` : '')
+      : '';
+    const psnrHint = (q.psnr && q.psnr.ok)
+      ? `；PSNR ${q.psnr.infiniteFrames === q.psnr.frames ? '∞' : Number(q.psnr.mean).toFixed(2) + 'dB'}`
+      : '';
+    const vmafHint = (q.vmaf && q.vmaf.ok)
+      ? `；VMAF ${Number(q.vmaf.mean).toFixed(2)}`
+      : (q.vmaf && q.vmaf.reason ? `；VMAF ${q.vmaf.reason}` : '');
+    $('#qoe_modeHint').textContent = modeHint + ssimHint + psnrHint + vmafHint;
+  } else {
+    $('#qoe_lossLabel').textContent = '帧减少率';
+    $('#qoe_decodedLabel').textContent = '解码帧减少率';
+    $('#qoe_lossRate').innerHTML = '—<small>%</small>';
+    $('#qoe_decodedLoss').innerHTML = '—<small>%</small>';
+    $('#qoe_maxRun').innerHTML = '—<small>帧</small>';
+    $('#qoe_ssim').textContent = '—';
+    $('#qoe_psnr').textContent = '—';
+    $('#qoe_vmaf').textContent = '—';
+    $('#qoe_window').textContent = '—';
+    $('#qoe_freeze').innerHTML = '—<small>ms</small>';
+    $('#qoe_audio').innerHTML = '—<small>ms</small>';
+    $('#qoe_modeHint').textContent = '';
+  }
+}
+
+function buildEventMarks(){
+  state.eventMarks=state.events.map(e=>({offset:e.offset_ms,type:e.type}));
+  drawTimeline(0);
+}
+function drawTimeline(progress){
+  const tl=$('#timeline');
+  const marks=state.eventMarks;
+  tl.querySelectorAll('.mark').forEach(m=>m.remove());
+  const total=Math.max(1, state.totalRunTime || 90000);
+  marks.forEach(m=>{
+    const d=document.createElement('div');
+    d.className='mark '+m.type;
+    d.style.left=(m.offset/total*100)+'%';
+    tl.appendChild(d);
+  });
+  $('#tlBar').style.width=(progress*100)+'%';
+  $('#tlPlay').style.left=(progress*100)+'%';
+}
+function processEvents(){
+  if(!state.running) return;
+  const elapsedMs=now()-state.t0;
+  while(state.eventIndex<state.events.length && state.events[state.eventIndex].offset_ms<=elapsedMs){
+    const e=state.events[state.eventIndex++];
+    if(e.type==='outage'){
+      logEvent('outage', e.directions.join('+'), `中断 ${(e.duration_ms/1000).toFixed(1)}s`);
+      e.directions.forEach(d => sendControl({ type:'outage', direction:d, ms:e.duration_ms }));
+    } else if(e.type==='set_link'){
+      applyLinkUpdate(e.direction, e.patch, true);
+      logEvent('apply', e.direction, JSON.stringify(e.patch));
+      sendControl({ type:'apply', direction:e.direction, params:state.config[e.direction] });
+    }
+    updateEventList();
+  }
+}
+function applyLinkUpdate(dirName, patch, fromEvent){
+  Object.assign(state.config[dirName], patch);
+  if(state.dir===dirName || fromEvent!==true){ renderParams(); }
+  renderBadges();
+}
+function logEvent(type,target,detail){
+  state.eventLog.unshift({t:now(),type,target,detail});
+  if(state.eventLog.length>80) state.eventLog.pop();
+  updateEventList();
+}
+function updateEventList(){
+  const el=$('#events');
+  if(!state.eventLog.length){ el.innerHTML='<div class="empty">运行后事件将在此显示</div>'; return; }
+  el.innerHTML=state.eventLog.map(e=>{
+    const tag = e.type==='outage'?'中断':e.type==='switch'?'切换':e.type==='fault'?'故障':'参数';
+    const cls = e.type==='outage'||e.type==='fault'?'outage':e.type==='switch'?'switch':'apply';
+    return `<div class="evt"><span class="t">${hhmmss(e.t)}</span><span class="tag ${cls}">${tag}</span><span>${e.detail}</span></div>`;
+  }).join('');
+}
+$('#addOutage').onclick=()=>{ if(!state.running){ addManualEvent('outage'); } };
+$('#addSwitch').onclick=()=>{ if(state.running){ doSwitch(); } else addManualEvent('switch'); };
+function addManualEvent(type){
+  const off = type==='outage'? 15000 : 30000;
+  const e = type==='outage'
+    ? {sequence:state.events.length+1, offset_ms:off, type:'outage', directions:['a_to_b','b_to_a'], duration_ms:4000}
+    : {sequence:state.events.length+1, offset_ms:off, type:'set_link', direction:'a_to_b', patch:{delay_ms:150}};
+  state.events.push(e); state.eventMarks.push({offset:off,type}); drawTimeline(state.running? elapsed():0);
+}
+function elapsed(){ return state.running? now()-state.t0 : 0; }
+function doSwitch(){
+  const cfg=state.config.a_to_b;
+  const prev=cfg.delay_ms;
+  cfg.delay_ms += 120;
+  setTimeout(()=>{ cfg.delay_ms=prev; renderBadges(); }, 2000);
+  logEvent('switch','a_to_b','卫星切换 +120ms / 2s 窗口');
+  updateEventList();
+  renderBadges();
+  sendControl({ type:'switch', direction:'a_to_b', add_delay_ms:120, outage_ms:2000 });
+}
+
+function renderBadges(){
+  const ab=state.config.a_to_b, ba=state.config.b_to_a;
+  $('#badgeAB').textContent=`A→B · ${ab.delay_ms}ms · ${fmtKbps(ab.rate_kbps)} · 丢包 ${ab.loss_model==='none'?'0':ab.loss_pct+'%'}`;
+  $('#badgeBA').textContent=`B→A · ${ba.delay_ms}ms · ${fmtKbps(ba.rate_kbps)} · 丢包 ${ba.loss_model==='none'?'0':ba.loss_pct+'%'}`;
+  if(state.running){ $('#linkState').textContent='链路已建立'; $('#linkDot').className='dot run'; }
+}
+
+function showInterrupt(){
+  const el=$('#rxOverlay'); el.style.display='flex';
+  $('#rxOverlayTs').textContent='最后播放 '+hhmmss(state.lastPlaying||0);
+  const d=$('#runDot'); d.className='dot warn';
+  $('#runState').textContent='降级中';
+}
+function hideInterrupt(){
+  state.lastPlaying=now();
+  const el=$('#rxOverlay'); if(el.style.display!=='none'){ el.style.display='none'; if(state.running){$('#runDot').className='dot run'; $('#runState').textContent='运行中';} }
+}
+
+const startBtn=$('#startBtn'), stopBtn=$('#stopBtn'), faultBtn=$('#faultBtn');
+startBtn.onclick=startRun;
+stopBtn.onclick=stopRun;
+
+// M4：主路径 link_down/up。只有后端报告存在 failover.fault 时才显示。
+function setFaultState(down){
+  state.faultDown=Boolean(down);
+  if(!state.faultAvailable){ faultBtn.style.display='none'; return; }
+  faultBtn.style.display='';
+  faultBtn.textContent=state.faultDown?'恢复链路':'断主链路';
+  faultBtn.classList.toggle('danger',state.faultDown);
+  faultBtn.disabled=!state.running;
+}
+faultBtn.onclick=()=>{
+  if(!state.running || !state.faultAvailable) return;
+  const action=state.faultDown?'up':'down';
+  sendControl({type:'fault', action, fault_id:state.faultId});
+  logEvent('fault','', `主链路${action==='down'?'断开':'恢复'} · ${state.faultId||''}`);
+  setFaultState(action==='down');
+};
+let topologyRetryTimer=null;
+async function loadTopology(){
+  if(topologyRetryTimer){ clearTimeout(topologyRetryTimer); topologyRetryTimer=null; }
+  try{
+    const res=await fetch('/api/topology',{cache:'no-store'});
+    if(!res.ok) throw new Error('http_'+res.status);
+    const t=await res.json();
+    state.routing=(t && t.routing)||'static';
+    if(t && t.fault && t.fault.id){
+      state.faultAvailable=true;
+      state.faultId=t.fault.id;
+      faultBtn.title=`故障点：${t.fault.node||'-'}/${t.fault.link||'-'}（${t.fault.type||'-'}）`;
+      setFaultState(state.faultDown);
+      console.log('[fault] 可用：'+state.faultId);
+    }
+    renderParams();
+    return true;
+  }catch(e){
+    // 后端可能还没起来（例如刚重启），3 秒后重试，避免页面先开后端后按钮一直不出现。
+    topologyRetryTimer=setTimeout(loadTopology,3000);
+    return false;
+  }
+}
+$('#talkback').onchange=e=>{ state.talkback=e.target.checked; };
+$('#playMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.playMode=b.dataset.mode; $('#playMode').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+$('#encPolicy').querySelectorAll('button').forEach(b=>b.onclick=()=>{ state.encPolicy=b.dataset.mode; $('#encPolicy').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+$('#rxVideo').onplaying=()=>{
+  const t = now();
+  if(!state.everPlayed){
+    state.everPlayed = true;
+    if(state.streamStartAt) state.firstFrameMs = Math.round(t - state.streamStartAt);
+  }
+  if(state.stallStartAt){ state.stallDuration += t - state.stallStartAt; state.stallStartAt = 0; }
+  state.playStartAt = t;
+  if(state.hls) state.hls._mediaRetry=0;
+  hideInterrupt();
+};
+function beginStall(){
+  if(!(state.running && state.everPlayed)) return;
+  const t = now();
+  if(state.playStartAt){ state.playTime += t - state.playStartAt; state.playStartAt = 0; }
+  if(!state.stallStartAt){ state.stallStartAt = t; state.stallTotal++; }
+}
+$('#rxVideo').addEventListener('waiting', beginStall);
+$('#rxVideo').addEventListener('stalled', beginStall);
+
+async function startRun(){
+  if(state.running) return;
+  if(!state.faultAvailable) await loadTopology();
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert('当前页面无法使用摄像头/麦克风。\n\n浏览器只在 HTTPS 或 localhost 下允许采集：\n1) 本机访问请用 http://localhost:8080\n2) 远程访问请在浏览器把 http://<虚拟机IP>:8080 加入“不安全来源视为安全”白名单');
+    return;
+  }
+  state.eventIndex=0; state.eventLog=[]; updateEventList();
+  state.hlsRetry=0;
+  state.everPlayed=false; state.videoInfo='';
+  state.stallTotal=0; state.rateTx=0; state.rateRx=0; state.lossPct=0; state.jitterEst=0; state.avgDelay=0;
+  state.streamStartAt=0; state.firstFrameMs=0;
+  state.stallDuration=0; state.stallStartAt=0; state.playStartAt=0; state.playTime=0;
+  state.quality=null; state.link=null; state.liveConfig=null; state.runId=null;
+  state.sources={tx:'derived',rx:'derived',loss:'configured',jit:'configured',delay:'configured',stall:'measured'};
+  updateSourceBadges();
+  ['tx','rx','loss','jit','delay'].forEach(k=>state.charts[k].length=0);
+  state.sampleT=now();
+  state.totalRunTime = Math.max(90000, ...state.events.map(e=>e.offset_ms+15000));
+  try{
+    await startPublishing();
+    startReceiving();
+  }catch(err){
+    console.error(err);
+    const name = err && err.name ? err.name : '';
+    const detail = name === 'NotAllowedError' ? '摄像头/麦克风权限被拒绝'
+      : name === 'NotFoundError' ? '未找到摄像头/麦克风设备'
+      : (err && err.message) ? err.message
+      : '未知错误';
+    alert('无法启动采集：' + detail +
+      '\n\n如果是通过非 localhost 的 HTTP 地址访问，浏览器会禁用摄像头；请改用 http://localhost:8080，或把该地址加入“不安全来源视为安全”白名单。');
+    teardown();
+    return;
+  }
+  state.running=true;
+  setFaultState(state.faultDown);
+  state.startedAt=now(); state.t0=now();
+  sendControl({ type:'apply', direction:'a_to_b', params:state.config.a_to_b });
+  sendControl({ type:'apply', direction:'b_to_a', params:state.config.b_to_a });
+  if(latestMetrics){ packetEngine.start(); }
+  $('#runDot').className='dot run'; $('#runState').textContent='运行中';
+  $('#linkState').textContent='链路已建立'; $('#linkDot').className='dot run';
+  startBtn.disabled=true; stopBtn.disabled=false; $('#scenarioSel').disabled=true; $('#startLbl').textContent='运行中';
+  hideInterrupt();
+  drawTimeline(0);
+}
+function stopRun(){
+  if(!state.running) return;
+  if(state.faultDown && !confirm('主链路仍处于断开状态，建议先点“恢复链路”并等待回切完成再停止。仍要停止吗？')) return;
+  const t = now();
+  if(state.stallStartAt){ state.stallDuration += t - state.stallStartAt; state.stallStartAt = 0; }
+  else if(state.playStartAt){ state.playTime += t - state.playStartAt; state.playStartAt = 0; }
+  updateQoe();
+  if(state.faultDown){
+    sendControl({type:'fault', action:'up', fault_id:state.faultId});
+  }
+  state.running=false;
+  setFaultState(false);
+  state.runSeq++;
+  setTimeout(loadRuns, 10000);
+  teardown();
+  packetEngine.stop();
+  inFlight.length = 0;
+  dropMarks.length = 0;
+  latestMetrics = null;
+  $('#runDot').className='dot idle'; $('#runState').textContent='待机';
+  $('#srcState').textContent='未接入';
+  $('#linkState').textContent='链路未建立'; $('#linkDot').className='dot';
+  startBtn.disabled=false; stopBtn.disabled=true; $('#scenarioSel').disabled=false; $('#startLbl').textContent='启动实验';
+  $('#pktCount').textContent='0 包在途';
+  $('#rxStamp').textContent='--';
+}
+function escHtml(v){
+  return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- 修改了 renderRuns 和对应的点击事件 ---------- */
+function renderRuns(runs){
+  const h=$('#history');
+  h.innerHTML='';
+  if(!runs.length){ h.innerHTML='<div class="empty">尚无实验记录</div>'; return; }
+  runs.forEach(r=>{
+    const d=document.createElement('div'); d.className='hist-item';
+    const started = r.startedAt ? new Date(r.startedAt) : null;
+    const time = started && !isNaN(started) ? started.toLocaleString('zh-CN',{hour12:false}) : '—';
+    const status = r.status === 'running' ? '运行中' : (r.status === 'completed' ? '已完成' : (r.status || ''));
+    
+    // 改为了 data-src 和 class="report-link"
+    const report=r.reportFile
+      ? `<a class="s report-link" href="javascript:void(0)" data-src="/api/runs/${encodeURIComponent(r.runId)}/report" title="打开 Markdown 报告">报告</a>`
+      : '<span class="s">—</span>';
+      
+    d.innerHTML=`<span class="n">${escHtml(r.runId)}</span><span>${escHtml(r.scenario||'未采集')} · ${escHtml(status)}</span><span class="s">${time}</span>${report}`;
+    h.appendChild(d);
+  });
+}
+
+$('#history').addEventListener('click', e => {
+  const link = e.target.closest('.report-link');
+  if (link) {
+    e.preventDefault();
+    const src = link.getAttribute('data-src');
+    const modal = $('#reportModal');
+    const container = $('#reportContainer');
+    container.removeAttribute('src');
+    container.setAttribute('src', src);
+    modal.style.display = 'flex';
+  }
+});
+$('#closeReportBtn').onclick = () => { $('#reportModal').style.display = 'none'; };
+$('#reportModal').onclick = (e) => { if (e.target.id === 'reportModal') $('#reportModal').style.display = 'none'; };
+/* ----------------------------------------------- */
+
+async function loadRuns(){
+  try{
+    const res=await fetch('/api/runs',{cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    renderRuns(data.runs||[]);
+    const hint=$('#historyHint'); if(hint) hint.textContent=`/api/runs · ${(data.runs||[]).length} 条`;
+  }catch(e){
+    const hint=$('#historyHint'); if(hint) hint.textContent='/api/runs 不可用';
+  }
+}
+
+function updateClock(){
+  const t=state.running? now()-state.startedAt : 0;
+  $('#clockPill').textContent=hhmmss(t);
+  if(state.running) drawTimeline(elapsed()/state.totalRunTime);
+}
+
+function loop(t){
+  requestAnimationFrame(loop);
+  if(state.running){ processEvents(); }
+  drawTopo(t);
+  updateClock();
+  sampleMetrics();
+}
+
+let metricsWs = null;
+function connectMetrics(){
+  try{
+    metricsWs = new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/stream/metrics`);
+    metricsWs.onmessage = e=>{
+      let m; try{ m=JSON.parse(e.data); }catch(err){ return; }
+      if(m.type === 'quality'){
+        state.quality = m.quality || null;
+        if(m.runId) state.runId = m.runId;
+        updateQoe();
+        return;
+      }
+      if(m.type!=='metrics') return;
+      const net = m.network || {};
+      state.rateTx = net.tx_kbps ?? 0;
+      state.rateRx = net.rx_kbps ?? 0;
+      state.lossPct = net.loss_pct ?? 0;
+      state.jitterEst = net.jitter_ms ?? 0;
+      state.avgDelay = net.rtt_ms ?? 0;
+      state.link = m.link || null;
+      state.liveConfig = m.config || null;
+      state.runId = m.runId || state.runId;
+      state.sources = {
+        tx: net.tx_src || 'derived',
+        rx: net.rx_src || 'derived',
+        loss: net.loss_src || 'configured',
+        jit: net.jitter_src || 'configured',
+        delay: net.rtt_src || 'configured',
+        stall: 'measured'
+      };
+      updateSourceBadges();
+      if(m.video){
+        const txt = `${m.video.codec||'h264'} · ${m.video.width||0}x${m.video.height||0} · ${m.video.fps||0}fps`;
+        const stamp=$('#rxStamp'); if(stamp) stamp.textContent=txt;
+      }
+      latestMetrics = m;
+      packetEngine.update();
+    };
+    metricsWs.onclose = ()=>{ metricsWs=null; setTimeout(connectMetrics, 3000); };
+    metricsWs.onerror = ()=>{ try{ metricsWs.close(); }catch(e){} };
+  }catch(e){}
+}
+connectMetrics();
+
+let controlWs = null;
+let applyTimer = null;
+const controlQueue = [];
+function sendControl(payload){
+  if(controlWs && controlWs.readyState === WebSocket.OPEN){
+    controlWs.send(JSON.stringify(payload));
+    return;
+  }
+  controlQueue.push(payload);
+  if(controlQueue.length > 30) controlQueue.shift();
+}
+function flushControlQueue(){
+  if(!controlWs || controlWs.readyState !== WebSocket.OPEN) return;
+  while(controlQueue.length){
+    const payload = controlQueue.shift();
+    try{ controlWs.send(JSON.stringify(payload)); }catch(e){ controlQueue.unshift(payload); break; }
+  }
+}
+function connectControl(){
+  try{
+    controlWs = new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/stream/control`);
+    controlWs.onopen = flushControlQueue;
+    controlWs.onmessage = e=>{
+      let m; try{ m=JSON.parse(e.data); }catch(err){ return; }
+      if(m.type==='fault_applied'){
+        if(!m.ok) console.warn('故障下发失败:', m.error);
+        else setFaultState(m.action==='down');
+        return;
+      }
+      if(m.type==='applied' && !m.ok){ console.warn('链路参数应用失败:', m.error); }
+    };
+    controlWs.onclose = ()=>{ controlWs=null; setTimeout(connectControl, 3000); };
+    controlWs.onerror = ()=>{ try{ controlWs.close(); }catch(e){} };
+  }catch(e){}
+}
+connectControl();
+
+loadScenario();
+buildMetrics();
+updateSourceBadges();
+loadTopology();
+loadRuns();
+setInterval(loadRuns, 5000);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "satav-sim-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "卫星音视频仿真系统后端（WebSocket + FFmpeg 转 HLS）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "bash ../scripts/test.sh"
+  },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "fluent-ffmpeg": "^2.1.3"
+  }
+}

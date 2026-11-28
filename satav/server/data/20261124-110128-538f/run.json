@@ -1,0 +1,48 @@
+{
+  "schema": "satav-run/1",
+  "runId": "20261124-110128-538f",
+  "sourceType": "fixed-file",
+  "scenario": "E3",
+  "encPolicy": null,
+  "startedAt": "2026-11-24T03:01:28.578Z",
+  "endedAt": "2026-11-24T03:01:28.873Z",
+  "status": "completed",
+  "linkBackend": "netns",
+  "config": {
+    "command": "run",
+    "out": "runs/p1repair_G2ogOH/switch",
+    "source": null,
+    "duration": 120,
+    "scenario": "E3",
+    "strategy": "D",
+    "rate": 700000,
+    "prefix": "s6pfix",
+    "no_background": false,
+    "quality": false,
+    "fail_install": true,
+    "prediction_error": 0,
+    "probe_timeout_once": false,
+    "protocol": "seq",
+    "reorder_ms": 60,
+    "max_reorder_buffer": 1024,
+    "smoke": false
+  },
+  "topology": null,
+  "pathEvidence": null,
+  "faults": [],
+  "configFinal": null,
+  "env": null,
+  "recordings": {
+    "refFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/switch/ref.ts",
+    "recFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/switch/rec.ts",
+    "rawTsFile": "/home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/switch/media_raw.ts"
+  },
+  "qualityFile": "/home/bupt/srv6_linux_v4/satav/server/data/20261124-110128-538f/quality.json",
+  "reportFile": "/home/bupt/srv6_linux_v4/satav/server/reports/20261124-110128-538f.md",
+  "summary": {
+    "metricsSamples": 120,
+    "events": 3124
+  },
+  "notes": "SRv6 v4 integration. Core evidence and authoritative acceptance are in the external run directory: /home/bupt/srv6_linux_v4/runs/p1repair_G2ogOH/switch",
+  "updatedAt": "2026-11-24T03:01:28.874Z"
+}

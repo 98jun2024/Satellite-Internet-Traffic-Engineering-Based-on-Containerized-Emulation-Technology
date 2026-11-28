@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/v4_20261123_222159_1153483_switch_recovery/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/v4_20261123_222159_1153483_switch_recovery/rec.ts",
+  "refPackets": 2548,
+  "recPackets": 2544,
+  "recDecodedFrames": 2539,
+  "refFrames": 2548,
+  "recFrames": 2544,
+  "lostPackets": 4,
+  "discardRate": 0.0015698587127158557,
+  "remainingRate": 0.9984301412872841,
+  "auLossRate": null,
+  "lossRate": 0.0015698587127158557,
+  "lostDecodedFrames": 9,
+  "decodedLossRate": 0.003532182103610675,
+  "consecutive": {
+    "totalLost": 6,
+    "runs": 3,
+    "maxRun": 4
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}

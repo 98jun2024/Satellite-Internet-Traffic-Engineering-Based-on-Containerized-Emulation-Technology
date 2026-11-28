@@ -1,0 +1,8 @@
+{
+  "id": "ospf-mesh",
+  "name": "M4 OSPF 动态路由",
+  "description": "5 router mesh；主路径 r1-r2-r5，备路径 r1-r3-r5；r4 作为冗余节点；OSPF area 0",
+  "topology": "topology/ospf-mesh.json",
+  "compose": "compose/docker-compose.yml",
+  "compose_name": "satav-ospf-mesh"
+}

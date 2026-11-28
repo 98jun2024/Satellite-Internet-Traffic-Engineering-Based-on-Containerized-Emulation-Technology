@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/p3_RgLe2l/switch/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/p3_RgLe2l/switch/rec.ts",
+  "refPackets": 2548,
+  "recPackets": 1746,
+  "recDecodedFrames": 1742,
+  "refFrames": 2548,
+  "recFrames": 1746,
+  "lostPackets": 802,
+  "discardRate": 0.31475667189952905,
+  "remainingRate": 0.685243328100471,
+  "auLossRate": null,
+  "lossRate": 0.31475667189952905,
+  "lostDecodedFrames": 806,
+  "decodedLossRate": 0.3163265306122449,
+  "consecutive": {
+    "totalLost": 804,
+    "runs": 28,
+    "maxRun": 171
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}

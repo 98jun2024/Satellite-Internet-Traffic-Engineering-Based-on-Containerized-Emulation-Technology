@@ -1,0 +1,4 @@
+# 兼容入口：实际服务定义在 experiments/m1-single-router/compose/docker-compose.yml。
+# 这样在仓库根目录仍然可以直接 `docker compose up -d` / `docker compose down`。
+include:
+  - experiments/m1-single-router/compose/docker-compose.yml

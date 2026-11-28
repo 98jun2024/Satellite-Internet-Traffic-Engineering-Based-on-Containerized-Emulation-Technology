@@ -1,0 +1,73 @@
+# M4 可行性验证（一次性的 spike，不是 M4 正式拓扑）。
+# 3 个 FRR router 组成三角：r1--r2 直连，r1--r3--r2 为备份路径。
+# 端点用已有 satav-router 镜像（含 ping/traceroute/tcpdump）。
+name: m4spike
+
+services:
+  sender:
+    image: satav-router:latest
+    container_name: m4spike-sender
+    restart: "no"
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: ["sleep", "infinity"]
+    networks:
+      link-s: { ipv4_address: 10.99.1.10 }
+
+  r1:
+    image: quay.io/frrouting/frr:10.4.1
+    container_name: m4spike-r1
+    restart: "no"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    sysctls: { net.ipv4.ip_forward: "1" }
+    volumes:
+      - ./configs/r1:/etc/frr
+    networks:
+      link-s: { ipv4_address: 10.99.1.2 }
+      link-12: { ipv4_address: 10.99.12.2 }
+      link-13: { ipv4_address: 10.99.13.2 }
+
+  r2:
+    image: quay.io/frrouting/frr:10.4.1
+    container_name: m4spike-r2
+    restart: "no"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    sysctls: { net.ipv4.ip_forward: "1" }
+    volumes:
+      - ./configs/r2:/etc/frr
+    networks:
+      link-d: { ipv4_address: 10.99.2.2 }
+      link-12: { ipv4_address: 10.99.12.3 }
+      link-23: { ipv4_address: 10.99.23.2 }
+
+  r3:
+    image: quay.io/frrouting/frr:10.4.1
+    container_name: m4spike-r3
+    restart: "no"
+    cap_add: [NET_ADMIN, NET_RAW, SYS_ADMIN]
+    sysctls: { net.ipv4.ip_forward: "1" }
+    volumes:
+      - ./configs/r3:/etc/frr
+    networks:
+      link-13: { ipv4_address: 10.99.13.3 }
+      link-23: { ipv4_address: 10.99.23.3 }
+
+  receiver:
+    image: satav-router:latest
+    container_name: m4spike-receiver
+    restart: "no"
+    cap_add: [NET_ADMIN, NET_RAW]
+    command: ["sleep", "infinity"]
+    networks:
+      link-d: { ipv4_address: 10.99.2.10 }
+
+networks:
+  link-s:
+    ipam: { config: [{ subnet: 10.99.1.0/24, gateway: 10.99.1.254 }] }
+  link-d:
+    ipam: { config: [{ subnet: 10.99.2.0/24, gateway: 10.99.2.254 }] }
+  link-12:
+    ipam: { config: [{ subnet: 10.99.12.0/24, gateway: 10.99.12.254 }] }
+  link-13:
+    ipam: { config: [{ subnet: 10.99.13.0/24, gateway: 10.99.13.254 }] }
+  link-23:
+    ipam: { config: [{ subnet: 10.99.23.0/24, gateway: 10.99.23.254 }] }

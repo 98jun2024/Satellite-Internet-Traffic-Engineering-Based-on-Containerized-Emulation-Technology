@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "mode": "discard",
+  "refPath": "/home/bupt/srv6_linux_v4/runs/p12_ijs5rO/none/ref.ts",
+  "recPath": "/home/bupt/srv6_linux_v4/runs/p12_ijs5rO/none/rec.ts",
+  "refPackets": 212,
+  "recPackets": 202,
+  "recDecodedFrames": 202,
+  "refFrames": 212,
+  "recFrames": 202,
+  "lostPackets": 10,
+  "discardRate": 0.04716981132075472,
+  "remainingRate": 0.9528301886792453,
+  "auLossRate": null,
+  "lossRate": 0.04716981132075472,
+  "lostDecodedFrames": 10,
+  "decodedLossRate": 0.04716981132075472,
+  "consecutive": {
+    "totalLost": 10,
+    "runs": 1,
+    "maxRun": 10
+  },
+  "recGtRef": false,
+  "fps": 25,
+  "error": null,
+  "reason": "not_requested"
+}
